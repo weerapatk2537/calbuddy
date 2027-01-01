@@ -594,10 +594,12 @@ function drawAv(){const sec=$('av');if(!sec)return;sec.hidden=!gmOk||gm.hide;$('
   else{if(prof&&kg&&!gm.kg&&wOk){gm.kg=kg;saveG()}av.set({s})}
   av.set({m:musc(),acc:wear,part:q.filter(x=>x[3]).length/4})}
  avVis()}
-function avVis(){const v=S.tab==='food'&&gmOk&&!gm.hide&&avSee&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('locked');
- if(v&&!avP){avP=import('./avatar.js?v=2').then(m=>{av=m.createAvatar($('avG'),{onTap:tapAv,onReady:()=>{$('avW').hidden=true}});av.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,s:shapeOf(gm.kg||kgAt()),m:musc(),now:true});drawAv();setTimeout(()=>{if($('avS').hidden)say(quip());av.play('wave')},900)}).catch(e=>{console.warn('avatar',e);$('avG').hidden=$('avW').hidden=true;$('avF').hidden=false})}
+/* measured here, not only by the observer: some browsers report late when the page is not repainting */
+const avIn=()=>{const r=$('av').getBoundingClientRect();return r.height>0&&r.bottom>60&&r.top<innerHeight-60};
+function avVis(){avSee=avIn();const v=S.tab==='food'&&gmOk&&!gm.hide&&avSee&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('locked');
+ if(v&&!avP){avP=import('./avatar.js?v=2').then(m=>{av=m.createAvatar($('avG'),{onTap:tapAv,onReady:()=>{$('avW').hidden=true}});av.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,s:shapeOf(gm.kg||kgAt()),m:musc(),now:true});drawAv();av.frame({});setTimeout(()=>{if($('avS').hidden)say(quip());av.play('wave')},900)}).catch(e=>{console.warn('avatar',e);$('avG').hidden=$('avW').hidden=true;$('avF').hidden=false})}
  av?.show(v)}
-new IntersectionObserver(e=>{avSee=e[e.length-1].isIntersecting;avVis()},{threshold:.15}).observe($('av'));
+new IntersectionObserver(e=>{avVis()},{threshold:.15}).observe($('av'));
 document.addEventListener('visibilitychange',avVis);new MutationObserver(avVis).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
 $('avM').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===avMode)return;avMode=b.dataset.m;drawAv();av?.play(avMode==='goal'?'spin':'jump');say(avMode==='goal'?quip():'กลับมาเป็นผมตอนนี้')};
 $('avQ').onclick=e=>{const k=e.target.closest('[data-q]')?.dataset.q;if(k==='water')$('water').scrollIntoView({behavior:'smooth',block:'center'});if(k==='move')document.querySelector('#tabs [data-t=ex]').click();if(k==='food'||k==='prot')openS(nowMeal())};
