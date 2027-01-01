@@ -134,8 +134,8 @@ export function createAvatar(canvas, opt = {}) {
     for (const k in acc) if (acc[k].visible) acc[k].userData.fit?.(); }
 
   /* ---- state, springs and moves ---- */
-  let want = { s: 0, m: .4 }, yaw = opt.yaw ?? -.35, vy = 0, drag = null, now = 0, last = 0, raf = 0, on = false, dirty = true, move = null, blink = 2, jv = 0, lookX = 0, still = false, dist = 0;
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(opt.dpr || 2, devicePixelRatio || 1); R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; dist = 0; dirty = true; };
+  let want = { s: 0, m: .4 }, yaw = opt.yaw ?? -.35, vy = 0, drag = null, now = 0, last = 0, raf = 0, on = false, dirty = true, move = null, blink = 2, jv = 0, lookX = 0, still = false, dist = 0, slow = 0, cap = opt.dpr || 2, first = true;
+  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(cap, devicePixelRatio || 1); R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; dist = 0; dirty = true; };
   const ease = (x) => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
   function party() { for (const p of conf) { p.c.visible = true; p.t = 1.6 + Math.random() * .9; p.c.position.set((Math.random() - .5) * .5, 2.5, (Math.random() - .5) * .5); p.v.set((Math.random() - .5) * 3, 2 + Math.random() * 2.2, (Math.random() - .5) * 3); p.r.set(Math.random() * 9, Math.random() * 9, Math.random() * 9); } }
   function play(k) { if (still) return; move = { k, t: 0, d: { jump: .95, flex: 1.9, dance: 2.6, spin: 1.2, wave: 1.9, grow: 1.5 }[k] || 1 }; wake(); }
@@ -159,9 +159,9 @@ export function createAvatar(canvas, opt = {}) {
     for (const p of conf) if (p.c.visible) { p.t -= dt; p.v.y -= 5.5 * dt; p.v.multiplyScalar(1 - dt * .9); p.c.position.addScaledVector(p.v, dt); p.c.rotation.set(p.r.x * now, p.r.y * now, p.r.z); if (p.t < 0 || p.c.position.y < 0) p.c.visible = false; }
     /* keep the whole chicken and the dial in view */
     const half = Math.tan(cam.fov * Math.PI / 360), need = Math.max(1.84 / half, (1.60 + .03 * jel) / (half * cam.aspect)) * (opt.zoom || 1); dist = dist ? lerp(dist, need, 1 - Math.exp(-dt * 4)) : need; cam.position.set(0, 1.34 + dist * .11, dist); cam.lookAt(0, 1.34, 0);
-    R.render(scene, cam); dirty = false; }
+    R.render(scene, cam); dirty = false; if (first) { first = false; opt.onReady?.(); } }
   const busy = () => move || drag || Math.abs(vy) > .02 || Math.abs(want.s - st.s) > .002 || conf.some((p) => p.c.visible);
-  function loop(t) { raf = 0; if (!on) return; const gap = t - last; if (gap < (busy() ? 14 : 31)) { raf = requestAnimationFrame(loop); return; } last = t; step(Math.min(.05, gap / 1000)); if (!still || busy()) raf = requestAnimationFrame(loop); }
+  function loop(t) { raf = 0; if (!on) return; const gap = t - last; if (gap < (busy() ? 14 : 31)) { raf = requestAnimationFrame(loop); return; } last = t; /* a slow phone gets a lighter picture */ if (cap > 1.25 && busy()) { slow = gap > 42 && gap < 400 ? slow + 1 : Math.max(0, slow - 2); if (slow > 24) { cap = 1.25; key.shadow.mapSize.set(512, 512); key.shadow.map?.dispose(); key.shadow.map = null; size(); } } step(Math.min(.05, gap / 1000)); if (!still || busy()) raf = requestAnimationFrame(loop); }
   function wake() { if (on && !raf) { raf = requestAnimationFrame(loop); } }
   /* ---- turning by finger, mouse or keys ---- */
   canvas.style.touchAction = "pan-y"; canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw, t: performance.now(), m: 0, px: e.clientX, pt: performance.now() }; vy = 0; canvas.setPointerCapture(e.pointerId); wake(); });
