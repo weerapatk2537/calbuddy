@@ -1,0 +1,128 @@
+/* Firebase side of the site: sign-in, one private data area per person, and AI calls.
+   The page asks for three things through claude.use(): db, user and sample. */
+import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModel, aiPerDay } from "./config.js";
+const V = "https://www.gstatic.com/firebasejs/13.5.1/";
+const CONSENT = 1;
+const $ = (i) => document.getElementById(i);
+const say = (t) => { $("gMsg").textContent = t; };
+const show = (id) => { for (const x of ["gIn", "gOk"]) $(x).hidden = x !== id; };
+const ready = firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId && recaptchaEnterpriseKey && contactEmail;
+
+/* Google's unpaid Gemini tier may not serve people in the EEA, UK or Switzerland. */
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+const blockedRegion = (/^Europe\//.test(tz) && !/(Moscow|Istanbul|Minsk|Kyiv|Kiev|Belgrade|Sarajevo|Skopje|Tirane|Podgorica|Chisinau|Samara|Volgograd|Saratov|Kirov|Astrakhan|Ulyanovsk|Kaliningrad|Simferopol)$/.test(tz))
+  || /^(Atlantic\/(Reykjavik|Canary|Madeira|Azores)|Asia\/Nicosia|Africa\/Ceuta|Arctic\/Longyearbyen|GB|Eire)$/.test(tz);
+
+async function main() {
+  if (!ready) { $("gIn").hidden = true; say("เว็บนี้ยังตั้งค่าไม่เสร็จ เจ้าของเว็บต้องใส่ค่าใน config.js ให้ครบ"); return; }
+  const [A, U, F, C] = await Promise.all(["app", "auth", "firestore", "app-check"].map((m) => import(`${V}firebase-${m}.js`)));
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  const app = A.initializeApp(firebaseConfig);
+  C.initializeAppCheck(app, { provider: new C.ReCaptchaEnterpriseProvider(recaptchaEnterpriseKey), isTokenAutoRefreshEnabled: true });
+  const auth = U.getAuth(app);
+  auth.languageCode = "th";
+  const fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
+
+  /* ---- sign-in ---- */
+  const AUTH = {
+    "auth/popup-blocked": "เบราว์เซอร์บล็อกหน้าต่าง Google อนุญาตป๊อปอัปแล้วลองใหม่", "auth/too-many-requests": "ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
+    "auth/network-request-failed": "เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองอีกครั้ง", "auth/unauthorized-domain": "โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Authentication",
+    "auth/user-mismatch": "เลือกบัญชี Google เดิมที่ใช้อยู่", "auth/popup-closed-by-user": "ยังไม่ได้ยืนยันกับ Google",
+  };
+  const fail = (e) => say(["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e?.code) ? "" : AUTH[e?.code] || "ทำรายการไม่สำเร็จ ลองอีกครั้ง");
+  const run = (b, f) => async (e) => { e?.preventDefault(); say(""); b.disabled = true; try { await f(); } catch (x) { fail(x); } finally { b.disabled = false; } };
+  const google = () => { const g = new U.GoogleAuthProvider(); g.setCustomParameters({ prompt: "select_account" }); return g; };
+  $("gGoogle").onclick = run($("gGoogle"), () => U.signInWithPopup(auth, google()));
+  const out = async () => { try { localStorage.removeItem("ob-seen"); } catch {} await U.signOut(auth); };
+  $("gNo").onclick = out;
+
+  let current = null;
+  U.onAuthStateChanged(auth, async (user) => {
+    /* A different person, or nobody: reload so nothing of the last person stays in the page. */
+    if (current && user?.uid !== current) { location.reload(); return; }
+    if (!user) { document.body.classList.add("locked"); show("gIn"); say(""); return; }
+    current = user.uid;
+    say("กำลังเปิดข้อมูลของคุณ…"); show("");
+    try {
+      const me = await F.getDoc(F.doc(fs, "users", user.uid));
+      if (!(me.exists() && me.data().consentVersion >= CONSENT)) {
+        say(""); show("gOk");
+        await new Promise((ok) => { $("gOkF").onsubmit = run($("gYes"), async () => {
+          if (!$("c18").checked || !$("cData").checked) return say("ต้องยืนยันทั้งสองข้อก่อนใช้งาน");
+          await F.setDoc(F.doc(fs, "users", user.uid), { consentAt: F.serverTimestamp(), consentVersion: CONSENT }); ok();
+        }); });
+      }
+      open(user);
+    } catch (e) { current = null; show("gIn"); say("เปิดข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่"); console.error(e); }
+  });
+
+  /* ---- the private data area ---- */
+  const sub = (uid, path) => { /* data/users/<uid> -> users/<uid>/main, data/users/<uid>/lists/x -> users/<uid>/x */
+    const p = path.split("/"); if (p[2] !== uid) throw new Error("wrong user"); return F.collection(fs, "users", uid, p[4] || "main"); };
+  const wrapDoc = (d) => ({ id: d.id, exists: d.exists(), data: () => d.data(), metadata: d.metadata });
+  const wrapRef = (r) => ({ id: r.id, set: (v) => F.setDoc(r, v), delete: () => F.deleteDoc(r), onSnapshot: (n, e) => F.onSnapshot(r, (d) => n(wrapDoc(d)), e) });
+  const wrapQ = (col, c = []) => ({
+    where: (a, o, v) => wrapQ(col, [...c, F.where(a, o, v)]), orderBy: (a, d) => wrapQ(col, [...c, F.orderBy(a, d)]), limit: (n) => wrapQ(col, [...c, F.limit(n)]),
+    onSnapshot: (n, e) => F.onSnapshot(F.query(col, ...c), { includeMetadataChanges: true }, (s) => n({ docs: s.docs.map(wrapDoc), metadata: s.metadata }), e),
+    doc: (id) => wrapRef(id ? F.doc(col, id) : F.doc(col)),
+  });
+
+  /* ---- AI: only the food photo and the note are sent, never the profile or health logs ---- */
+  let gen;
+  const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+  const err = (code) => ({ code, message: code });
+  async function json(prompt, o = {}) {
+    if (blockedRegion) throw err("region");
+    const uid = current, d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const first = !prompt.startsWith("จับคู่"), use = F.doc(fs, "users", uid, "usage", day);
+    if (first) { const u = await F.getDoc(use); if ((u.data()?.n || 0) >= aiPerDay) throw err("daily_cap"); await F.setDoc(use, { n: F.increment(1) }, { merge: true }); }
+    try {
+      if (!gen) { const M = await import(`${V}firebase-ai.js`); gen = M.getGenerativeModel(M.getAI(app, { backend: new M.GoogleAIBackend() }), { model: aiModel, generationConfig: { responseMimeType: "application/json" } }); }
+      const parts = [{ text: prompt }];
+      for (const b of o.images || []) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(b) } });
+      const r = await gen.generateContentStream(parts, { signal: o.signal });
+      let text = "";
+      for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.({ text }); }
+      try { return JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, "")); } catch { throw err("invalid_json"); }
+    } catch (e) {
+      if (o.signal?.aborted) throw err("cancelled");
+      if (["invalid_json", "cancelled"].includes(e?.code)) throw e;
+      console.error(e);
+      throw err(/429|quota|RESOURCE_EXHAUSTED/i.test(String(e?.message)) ? "rate_limited" : /app.?check|401|403/i.test(String(e?.message)) ? "not_granted" : "upstream_error");
+    }
+  }
+
+  function open(user) {
+    const sample = { json, limits: async () => ({ images: { maxCount: 4 } }) };
+    window.__cloud({ db: { collection: (p) => wrapQ(sub(user.uid, p)) }, user: { id: async () => user.uid }, sample });
+    document.body.classList.remove("locked"); say("");
+    $("acWho").textContent = user.email || user.displayName || "บัญชีของคุณ";
+    $("acB").onclick = () => { $("acM").textContent = ""; $("acDel").textContent = "ลบบัญชีและข้อมูลทั้งหมด"; armed = false; $("ac").showModal(); };
+    $("acX").onclick = () => $("ac").close();
+    $("acOut").onclick = out;
+    const kinds = ["main", "weights", "workouts", "usage"], all = async (k) => (await F.getDocs(F.collection(fs, "users", user.uid, k))).docs;
+    $("acEx").onclick = async () => {
+      $("acM").textContent = "กำลังเตรียมไฟล์…";
+      try {
+        const dump = {}; for (const k of kinds) dump[k] = (await all(k)).map((d) => ({ id: d.id, ...d.data() }));
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 1)], { type: "application/json" })); a.download = "calbuddy-data.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        $("acM").textContent = "ดาวน์โหลดแล้ว";
+      } catch { $("acM").textContent = "ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง"; }
+    };
+    let armed = false;
+    $("acDel").onclick = async () => {
+      if (!armed) { armed = true; $("acDel").textContent = "ยืนยันลบถาวร"; $("acM").textContent = "ข้อมูลทั้งหมดจะถูกลบและกู้คืนไม่ได้ กดอีกครั้งเพื่อยืนยัน"; return; }
+      $("acDel").disabled = true;
+      try {
+        /* Confirm it is really them before anything is removed. */
+        await U.reauthenticateWithPopup(user, google());
+        $("acM").textContent = "กำลังลบ…";
+        for (const k of kinds) { const ds = await all(k); for (let i = 0; i < ds.length; i += 400) { const b = F.writeBatch(fs); ds.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); } }
+        await F.deleteDoc(F.doc(fs, "users", user.uid));
+        try { localStorage.removeItem("ob-seen"); } catch {}
+        await U.deleteUser(user);
+      } catch (e) { $("acM").textContent = AUTH[e?.code] || "ลบไม่สำเร็จ ลองอีกครั้ง"; } finally { $("acDel").disabled = false; }
+    };
+  }
+}
+main().catch((e) => { console.error(e); say("โหลดระบบสมาชิกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่"); });

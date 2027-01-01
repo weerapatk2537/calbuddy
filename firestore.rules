@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid
+      && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+
+    // Consent record. Everything a person saves sits below their own uid.
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['consentAt', 'consentVersion']);
+    }
+    match /users/{uid}/{kind}/{docId} {
+      allow read, delete: if isOwner(uid) && kind in ['main', 'weights', 'workouts', 'usage'];
+      allow create, update: if isOwner(uid)
+        && kind in ['main', 'weights', 'workouts', 'usage']
+        && request.resource.data.size() <= 20;
+    }
+    // Anything not listed above is denied.
+  }
+}
