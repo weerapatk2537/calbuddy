@@ -74,7 +74,7 @@ async function main() {
     const { Schema: S } = M;
     if (!first) return S.array({ items: S.integer() });
     const part = S.object({ properties: { n: S.string(), en: S.string(), ja: S.string(), g: S.number(), v: S.array({ items: S.number() }), label: S.boolean() }, optionalProperties: ["label"] });
-    return S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), parts: S.array({ items: part }) } }) }), note: S.string(), q: S.string(), wiki: S.integer() }, optionalProperties: ["q", "wiki"] });
+    return S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), parts: S.array({ items: part }) } }) }), note: S.string(), q: S.string(), wiki: S.integer(), img: S.string() }, optionalProperties: ["q", "wiki", "img"] });
   };
   const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
   const err = (code) => ({ code, message: code });
