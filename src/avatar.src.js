@@ -135,7 +135,7 @@ export function createAvatar(canvas, opt = {}) {
 
   /* ---- state, springs and moves ---- */
   let want = { s: 0, m: .4 }, yaw = opt.yaw ?? -.35, vy = 0, drag = null, now = 0, last = 0, raf = 0, on = false, dirty = true, move = null, blink = 2, jv = 0, lookX = 0, still = false, dist = 0, slow = 0, cap = opt.dpr || 2, first = true;
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(cap, devicePixelRatio || 1); R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; dist = 0; dirty = true; };
+  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const d = Math.min(cap, devicePixelRatio || 1); R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dist = 0; dirty = true; };
   const ease = (x) => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
   function party() { for (const p of conf) { p.c.visible = true; p.t = 1.6 + Math.random() * .9; p.c.position.set((Math.random() - .5) * .5, 2.5, (Math.random() - .5) * .5); p.v.set((Math.random() - .5) * 3, 2 + Math.random() * 2.2, (Math.random() - .5) * 3); p.r.set(Math.random() * 9, Math.random() * 9, Math.random() * 9); } }
   function play(k) { if (still) return; move = { k, t: 0, d: { jump: .95, flex: 1.9, dance: 2.6, spin: 1.2, wave: 1.9, grow: 1.5 }[k] || 1 }; wake(); }
