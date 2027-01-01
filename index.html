@@ -56,7 +56,7 @@ button.main,label.main{background:var(--red);color:var(--onred);font-weight:600}
 @media(min-width:680px){.hero{grid-template-columns:1fr 1fr;gap:36px}}
 </style>
 <section id="top"><div class="wrap"><div class="bar" style="margin-bottom:8px"><b style="font:500 18px Mitr,sans-serif">CalBuddy</b><button id="acB">บัญชี</button></div>
- <div class="seg" id="tabs"><button data-t="food" aria-pressed="true">อาหาร</button><button data-t="ex" aria-pressed="false">ออกกำลัง</button><button data-t="def" aria-pressed="false">Deficit</button><button data-t="coach" aria-pressed="false">Coach AI</button></div>
+ <div class="seg" id="tabs"><button data-t="food" aria-pressed="true">อาหาร</button><button data-t="ex" aria-pressed="false">ออกกำลังกาย</button><button data-t="def" aria-pressed="false">ภาพรวม Calories</button><button data-t="coach" aria-pressed="false">Coach AI</button></div>
  <div id="foodTop"><div class="bar"><h1 id="dayT">วันนี้</h1><button id="goalBtn">ตั้งเป้าหมาย</button></div>
  <div id="week"><div class="bar"><button id="prev" aria-label="สัปดาห์ก่อน">ก่อนหน้า</button><h2 id="weekT" style="font-size:17px"></h2><button id="next" aria-label="สัปดาห์ถัดไป">ถัดไป</button></div>
 <div class="days" id="days"></div><p id="weekNote"></p></div>
@@ -84,7 +84,7 @@ button.main,label.main{background:var(--red);color:var(--onred);font-weight:600}
 .days span{font-size:13px}
 #weekNote{font-size:14px;margin:8px 0 0}
 .seg{display:flex;background:var(--card);border-radius:16px;padding:4px;gap:4px}.seg button{flex:1;padding:6px 4px;background:none;border-radius:12px}.seg button[aria-pressed=true]{background:var(--red);color:var(--onred);font-weight:600}
-#tabs{margin-bottom:10px}#tabs button{font-size:15px;padding-inline:2px}#defV,#coV{display:grid;gap:16px;padding-block:0 32px}#defV h2,#coV h2{font-size:19px}#defV p{margin:0}#defV details p{margin:8px 0}#defV summary,#coV summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}#dT{text-align:center;font-size:17px!important}
+#tabs{margin-bottom:10px}#tabs{display:flex}#tabs button{font-size:14.5px;padding-inline:6px;flex:1 1 auto;line-height:1.25;white-space:nowrap}#tabs [data-t=def]{white-space:normal}@media(max-width:374px){#tabs button{flex:1 1 0;font-size:13.5px;padding-inline:3px}}#defV,#coV{display:grid;gap:16px;padding-block:0 32px}#defV h2,#coV h2{font-size:19px}#defV p{margin:0}#defV details p{margin:8px 0}#defV summary,#coV summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}#dT{text-align:center;font-size:17px!important}
 .hero2{text-align:center;padding:14px 0 6px}.hero2 b{display:block;font:500 54px/1.05 Mitr,sans-serif}.eq{display:grid;gap:0;margin-top:10px}.eq div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.eq div:last-child{border-top:2px solid var(--ink);font-weight:600}.eq small{display:block;color:var(--mute);font-size:14px;font-weight:400}.eq span:last-child{white-space:nowrap;flex:none}
 .warn{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px!important}#dCh{display:block;width:100%;height:230px}#dR{font-size:14px;color:var(--mute);min-height:22px}#dock.chat{padding-inline:12px}#dock.two2 button{flex:1 1 0;max-width:260px}
 #cF{display:flex;gap:8px;width:min(760px,100%);align-items:end}#cF textarea{flex:1;min-height:48px;max-height:130px;border-radius:20px;padding:11px 14px;resize:none}#cF button{min-height:48px;padding-inline:20px}
@@ -203,15 +203,24 @@ label.main{display:grid;place-items:center;min-height:52px;border-radius:12px;fo
  <button id="recalc" style="width:100%">คำนวณจากเพศ อายุ น้ำหนัก ส่วนสูง</button><div class="two" id="gf"></div><p id="gm" role="status"></p><div class="acts"><button class="main" id="gs">บันทึกเป้าหมาย</button></div></dialog>
 <style>
 #ob{width:100%;height:100dvh;max-height:none;margin:0 auto;border-radius:0;padding:0;background:linear-gradient(#141415d4,#141415d4),var(--food) 50% 0/380px var(--bg)}
-#ob form{max-width:560px;min-height:100%;margin:auto;padding:16px 16px 24px;display:flex;flex-direction:column;gap:18px}
-#ob .bar button{background:none;padding-inline:4px;text-decoration:underline;text-underline-offset:4px}
-#obP{height:8px;border-radius:4px;background:var(--track);overflow:hidden;flex:1}#obP i{display:block;height:100%;background:var(--red);transition:width .3s}
-#ob h2{font-size:30px}#ob h2+p{margin:6px 0 0}#obB{flex:1}#obB p{margin:12px 0}
+#ob form{max-width:560px;min-height:100%;margin:auto;padding:12px 16px 0;display:flex;flex-direction:column;gap:14px}
+#ob .bar{gap:12px}#ob .bar button{background:none;padding-inline:4px;min-width:44px}#obBack svg{display:block;margin:auto}#obSkip{text-decoration:underline;text-underline-offset:4px;color:var(--mute)}
+#obP{display:flex;gap:6px;flex:1}#obP i{flex:1;height:5px;border-radius:3px;background:var(--track);transition:background .3s}#obP i.on{background:var(--red)}#obC{color:var(--mute);font-weight:600;min-width:28px;text-align:end}
+.oh{display:flex;align-items:center;gap:14px}.oh>span{flex:none;width:52px;height:52px;border-radius:16px;background:#dc232826;color:#ff7377;display:grid;place-items:center}.oh>span svg{width:28px;height:28px}#ob h2{font-size:clamp(19px,5.700vw,25px);line-height:1.25;text-wrap:balance}.oh+p{margin:10px 0 0;color:var(--mute)}
+#obB{flex:1}#obB p{margin:10px 0}#obM{color:#ff8d90}#obM:empty{display:none}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}.oc h3{font-size:15px;font-weight:500;color:var(--mute);margin:0;border:0;padding:0}.oc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{background:#dc232826;color:#ff8d90;border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap}.pill.g{background:var(--soft);color:var(--ink)}
+.bn{font:500 46px/1.1 Mitr,sans-serif}.bn small{font:500 17px Anuphan,sans-serif;color:var(--mute)}
+.pk2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pk2 button{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 8px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;font-size:17px;line-height:1.35;transition:border-color .2s,background .2s}.pk2 button small{font-weight:400;font-size:14px;color:var(--mute)}.pk2 button[aria-pressed=true]{border-color:var(--red);background:#dc23281f}.pk2 svg{height:84px;width:auto}.pk2 .wide{grid-column:1/-1}.pk2.s3{grid-template-columns:repeat(3,1fr)}.pk2.s3 button{font-size:15px;border-radius:16px;padding:8px 4px;min-height:48px;justify-content:center}
+.sxi{color:var(--mute)}[aria-pressed=true]>.sxi{color:var(--red)}
+.rc{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 0 12px 16px;margin-top:12px;overflow:hidden}.rc.hot{border-color:var(--red);background:#dc232814}.rc>label{flex:none;width:112px;font-size:15px;color:var(--mute);margin:0}.rc .v{display:flex;align-items:baseline;gap:5px;color:var(--mute);font-size:14px}.rc input{font:500 29px/1.2 Mitr,sans-serif;width:80px;padding:2px 0;background:none;border:0;border-bottom:2px solid var(--track);border-radius:0;color:var(--ink);-moz-appearance:textfield}.rc input::-webkit-inner-spin-button{display:none}
+.rw{position:relative;flex:1;min-width:0;height:88px;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}.rw::after{content:'';position:absolute;left:calc(50% - 3px);top:4px;width:6px;height:52px;border-radius:3px;background:var(--ink);pointer-events:none}.hot .rw::after{background:var(--red)}
+.rul{height:100%;overflow-x:scroll;overflow-y:hidden;scrollbar-width:none;cursor:grab;overscroll-behavior-x:contain}.rul::-webkit-scrollbar{display:none}.rul>div{display:flex;width:max-content;height:100%}.rul>div::before,.rul>div::after{content:'';flex:none;width:var(--pad)}.rul em{position:relative;flex:none;width:var(--w);font-style:normal}.rul i{position:absolute;left:0;top:10px;height:42px;width:calc(var(--w) + 2px);margin-left:-1px;background:linear-gradient(90deg,#b3b3b8 2px,transparent 2px) var(--o) 0/var(--b) 40px repeat-x,linear-gradient(90deg,#77777d 2px,transparent 2px) 0 9px/var(--s) 24px repeat-x}.rul span{position:absolute;top:58px;transform:translateX(-50%);font-size:15px;color:var(--mute)}
+#oG{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}#oGh{touch-action:none;cursor:ns-resize}.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;align-items:end;height:190px;margin-top:6px}.bars div{text-align:center;font-size:14px;color:var(--mute);font-weight:600}.bars svg{display:block;height:46px;margin:2px auto 3px}.bars i{display:block;border-radius:12px 12px 6px 6px;background:var(--track);transition:background .2s}.bars .on{color:var(--ink)}.bars .on i{background:var(--red)}
+.ps{position:relative;margin:34px 4px 0}.ps input{width:100%;margin:0;padding:0;border:0;height:44px;background:none;appearance:none;-webkit-appearance:none;position:relative}.ps input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--bgp)}.ps input::-moz-range-track{height:14px;border-radius:7px;background:var(--bgp)}.ps input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:radial-gradient(var(--red) 6px,#f5f5f6 7px)}.ps input::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:radial-gradient(var(--red) 6px,#f5f5f6 7px)}.ps b{position:absolute;top:-22px;font-size:14px;font-weight:600;color:#f0c36a;white-space:nowrap;transform:translateX(-50%)}.ps div{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
 .opt{display:grid;gap:10px;margin-top:20px}.opt button{min-height:60px;text-align:start;background:var(--soft);border:3px solid transparent;border-radius:16px;font-weight:600}
 .opt button small{display:block;font-weight:400;font-size:14px}.opt button[aria-pressed=true]{border-color:var(--red)}
-.big{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:36px}.big button{min-height:56px;border-radius:28px;font-size:26px;background:var(--soft)}
-.big input{font:500 56px/1.1 Mitr,sans-serif;text-align:center;background:none;border:0;border-bottom:3px solid var(--ink);border-radius:0;-moz-appearance:textfield}.big input::-webkit-inner-spin-button{display:none}
-#ob input[type=range]{accent-color:var(--red);padding:0;border:0;background:none;margin-top:20px}.unit{text-align:center;margin:6px 0!important}
+#obE{position:sticky;bottom:0;padding:10px 0 max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#141415 14px)}#obE button{width:100%}
 .fact{background:var(--soft);border-radius:16px;padding:14px 16px}.fact b{font-family:Mitr,sans-serif;font-weight:500}
 .kc{text-align:center;margin:14px 0}.kc b{display:block;font:500 68px/1.05 Mitr,sans-serif}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tri .fact{padding:12px 6px}.tri b{display:block;font-size:22px}
@@ -219,8 +228,8 @@ label.main{display:grid;place-items:center;min-height:52px;border-radius:12px;fo
 #obN{min-height:56px;font-size:18px;border-radius:28px}
 </style>
 <dialog id="ob" aria-labelledby="obT"><form novalidate>
- <div class="bar"><button type="button" id="obBack">ย้อนกลับ</button><div id="obP"><i></i></div><button type="button" id="obSkip">ข้าม</button></div>
- <div id="obB"></div><p id="obM" role="status" style="margin:0"></p><button class="main" id="obN">ถัดไป</button></form></dialog>
+ <div class="bar"><button type="button" id="obBack" aria-label="ย้อนกลับ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="obP" aria-hidden="true"></div><span id="obC"></span><button type="button" id="obSkip">ข้าม</button></div>
+ <div id="obB"></div><p id="obM" role="status" style="margin:0"></p><div id="obE"><button class="main" id="obN">ถัดไป</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>เลิกทำ</button></div>
 
 <script>{
@@ -408,14 +417,16 @@ $('gs').onclick=async()=>{const g={};for(const[k,n]of GF){const v=+$('goal-'+k).
 
 
 /* body profile -> daily energy. Mifflin-St Jeor x activity factor */
-const ACT=[[1.2,'นั่งเป็นส่วนใหญ่','แทบไม่ได้ออกกำลังกาย'],[1.375,'ขยับบ้าง','ออกกำลังกายเบา ๆ 1 ถึง 3 วันต่อสัปดาห์'],[1.55,'ปานกลาง','ออกกำลังกาย 3 ถึง 5 วันต่อสัปดาห์'],[1.725,'หนัก','ออกกำลังกาย 6 ถึง 7 วันต่อสัปดาห์'],[1.9,'หนักมาก','ใช้แรงงานหนัก หรือซ้อมวันละ 2 รอบ']];
+const ACT=[[1.2,'นั่งเป็นส่วนใหญ่','แทบไม่ได้ออกกำลังกาย'],[1.375,'เคลื่อนไหวเล็กน้อย','ออกกำลังกายเบา ๆ 1 ถึง 3 วันต่อสัปดาห์'],[1.55,'แอคทีฟ','ออกกำลังกาย 3 ถึง 5 วันต่อสัปดาห์'],[1.725,'แอคทีฟมาก','ออกกำลังกาย 6 ถึง 7 วันต่อสัปดาห์'],[1.9,'หนักเป็นพิเศษ','ใช้แรงงานหนัก หรือซ้อมวันละ 2 รอบ']];
 const GOALS=[['lose','ลดน้ำหนัก'],['keep','รักษาน้ำหนัก'],['gain','เพิ่มน้ำหนักหรือกล้ามเนื้อ']];
-const RNG={age:[18,90,1,'ปี'],h:[130,210,1,'เซนติเมตร'],w:[35,200,.5,'กิโลกรัม']};
+const RNG={age:[18,90,1,'ปี'],h:[130,210,1,'เซนติเมตร'],w:[35,200,.1,'กิโลกรัม']};
 const okP=p=>['m','f'].includes(p.sex)&&['age','h','w'].every(k=>p[k]>=RNG[k][0]&&p[k]<=RNG[k][1])&&ACT.some(a=>a[0]===p.act)&&GOALS.some(g=>g[0]===p.goal);
 const bmi=(w,h)=>w/(h/100)**2,half=x=>Math.round(x*2)/2;
 const minW=o=>Math.ceil(18.5*(o.h/100)**2*2)/2;
-const tRange=o=>o.goal==='lose'?[minW(o),o.w-.5]:[o.w+.5,Math.max(o.w+5,half(25*(o.h/100)**2))];
-const canLose=o=>minW(o)<=o.w-.5;
+const r1=x=>Math.round(x*10)/10;
+const tRange=o=>[Math.min(minW(o),o.w),Math.min(200,Math.max(o.w+5,half(25*(o.h/100)**2)))];
+/* fastest pace offered: never under resting energy, 1% of body weight a week or 0.9 kg */
+const paceMax=o=>{const q=plan({...o,goal:'keep'}),fl=Math.max(q.bmr,o.sex==='m'?1500:1200);return o.goal==='gain'?.5:Math.floor(Math.min(.9,o.w*.01,(q.tdee-fl)*7/7700)*20+1e-6)/20};
 function plan(o){
  const bmr=10*o.w+6.25*o.h-5*o.age+(o.sex==='m'?5:-161),feed=o.cond==='feed'?500:0,tdee=bmr*o.act+feed,floor=Math.max(bmr,o.sex==='m'?1500:1200);
  const want=o.goal==='lose'?-o.pace*1100:o.goal==='gain'?o.pace*1100:0;
@@ -424,49 +435,99 @@ function plan(o){
  const ref=Math.min(o.w,25*(o.h/100)**2),p=Math.round(Math.min(ref*(o.goal==='keep'?1.2:1.6),kcal*.3/4)),f=Math.round(kcal*.28/9),c=Math.round((kcal-p*4-f*9)/4);
  const weeks=o.goal!=='keep'&&Math.sign(real)===Math.sign(o.target-o.w)&&Math.abs(real)>.05?Math.ceil(Math.abs(o.target-o.w)/Math.abs(real)):0;
  return{bmr,tdee,feed,kcal,real,held,p,f,c,weeks}}
-const steps=o=>['sex',...(o.sex==='f'?['cond']:[]),'age','h','w','act',...(o.cond?[]:['goal',...(o.goal&&o.goal!=='keep'?['target','pace']:[])]),'plan'];
-function openOb(){S.ob={sex:null,cond:'',age:30,h:165,w:60,act:null,goal:null,target:null,pace:.5,...(prof||{}),...(latest()?{w:half(latest().kg)}:{}),i:0};showOb()}
-function showOb(){drawOb();if(!$('ob').open)$('ob').showModal()}
-const opts=(k,a,v)=>`<div class="opt">${a.map(([x,n,s,off])=>`<button type="button" data-k="${k}" data-v="${x}" aria-pressed="${x===v}" ${off?'disabled':''}>${n}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
-const dial=(k,v,[a,b,s],u)=>`<div class="big"><button type="button" data-st="-${s}" aria-label="ลด">−</button><input id="obV" data-k="${k}" type="number" inputmode="decimal" aria-labelledby="obT" min="${a}" max="${b}" step="${s}" value="${v}"><button type="button" data-st="${s}" aria-label="เพิ่ม">+</button></div><p class="unit">${u}</p><input id="obR" type="range" aria-label="เลื่อนเพื่อปรับ" min="${a}" max="${b}" step="${s}" value="${v}"><div id="obF"></div>`;
-const head=(t,s='')=>`<h2 id="obT">${t}</h2>${s?`<p>${s}</p>`:''}`;
-let cur;
+const steps=o=>['body','weight','act',...(o.goal==='keep'||o.cond?[]:['pace']),'plan'];
+function setGoal(o){if(o.cond)o.target=o.w;o.goal=Math.abs(o.target-o.w)<.05?'keep':o.target<o.w?'lose':'gain'}
+function openOb(){const o=S.ob={sex:null,cond:'',age:30,h:165,w:60,act:null,goal:null,target:null,pace:.5,...(prof||{}),...(latest()?{w:r1(latest().kg)}:{}),i:0};o.touched=!!(prof&&prof.goal!=='keep'&&prof.target);if(!o.touched)o.target=o.w;setGoal(o);showOb()}
+function showOb(){if(S.ob.target==null)S.ob.target=S.ob.w;setGoal(S.ob);drawOb();if(!$('ob').open){$('ob').showModal();placeR()}}
+/* CalBuddy's own helper: a chilli */
+function mas(pose,x=''){
+ const L='fill="none" stroke="#d9d9de" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+ const P={sit:[0,`<path d="M22 62v38M22 84h30M50 84v16" fill="none" stroke="#77777d" stroke-width="5" stroke-linecap="round"/>`,`<path d="M46 82h22v16h7M64 58l14 8" ${L}/><path d="M78 72l6-20h20l-5 20z" fill="#8d8d94"/><path d="M74 73h28" stroke="#d9d9de" stroke-width="4" stroke-linecap="round"/><path d="M82 20h9l-9 10h9" fill="none" stroke="#b3b3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,0],
+ walk:[0,'',`<path d="M50 84l-6 17h-7M57 80l7 20h8M33 56l-12 12M71 54l13 8" ${L}/>`,1],
+ run:[12,`<path d="M4 44h16M0 58h14M6 72h12" stroke="#77777d" stroke-width="4" stroke-linecap="round"/>`,`<path d="M50 82l-16 8-10-4M58 78l12 12-4 13M33 54l-12 8 6 9M70 56l14-2 4-11" ${L}/>`,2],
+ lift:[0,'',`<path d="M50 84l-5 17h-8M57 80l6 21h8M34 54L20 36 24 15M70 54l14-18-4-21" ${L}/><path d="M6 13h92" stroke="#b3b3b8" stroke-width="5"/><path d="M12 0v26M92 0v26" stroke="#f5f5f6" stroke-width="8" stroke-linecap="round"/><path d="M4 6v14M100 6v14" stroke="#8d8d94" stroke-width="6" stroke-linecap="round"/>`,3],
+ work:[0,'',`<path d="M50 84l-7 17h-8M57 80l8 21h8M34 56l-14 12M70 54l16 4" ${L}/><path d="M88 22v66" stroke="#b3b3b8" stroke-width="5" stroke-linecap="round"/><path d="M78 84h20v10q-10 14-20 0z" fill="#8d8d94"/><path d="M32 29q19-22 38 0z" fill="#f0c36a"/><path d="M26 30h50" stroke="#f0c36a" stroke-width="5" stroke-linecap="round"/>`,2],
+ flag:[0,'',`<path d="M50 84l-5 17h-7M57 80l6 21h7M34 54L18 42M70 54l15-14" ${L}/><path d="M86 48V2" stroke="#d9d9de" stroke-width="4" stroke-linecap="round"/><path d="M88 3h24l-6 9 6 9H88z" fill="#f5f5f6"/>`,1]}[pose];
+ const eye=[`<path d="M39 46h8M55 46h8" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><circle cx="51" cy="56" r="2.500" fill="#fff"/>`,`<path d="M38 47q4-6 8 0M55 47q4-6 8 0M46 54q5 6 10 0" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>`,`<circle cx="43" cy="46" r="3.500" fill="#fff"/><circle cx="59" cy="46" r="3.500" fill="#fff"/><path d="M46 54q5 6 10 0z" fill="#fff"/>`,`<path d="M38 42l7 4-7 4M64 42l-7 4 7 4M46 57h10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`][P[3]];
+ return`<svg viewBox="-2 -4 116 110" aria-hidden="true" ${x}>${P[1]}<g transform="rotate(${P[0]} 50 60)">${pose==='lift'||pose==='flag'||pose==='walk'?'':''}<path d="M30 36C26 20 76 20 72 36C74 58 68 80 48 92C41 95 38 90 42 85C34 72 30 54 30 36Z" fill="#dc2328"/><path d="M36 42q-1 14 4 26" fill="none" stroke="#ff7377" stroke-width="3" stroke-linecap="round" opacity=".7"/>${pose==='work'?'':`<path d="M31 31C36 20 66 20 71 31C66 29 62 36 57 30C53 37 48 37 45 30C41 36 36 29 31 31Z" fill="#6f9a62"/><path d="M51 24C50 15 54 10 61 9" fill="none" stroke="#6f9a62" stroke-width="5" stroke-linecap="round"/>`}${eye}</g>${P[2]}</svg>`}
+const SEX={m:`<svg class="sxi" viewBox="0 0 96 96" aria-hidden="true"><path d="M14 92C15 72 29 64 48 64s33 8 34 28z" fill="currentColor"/><path d="M39 54h18v12q-9 9-18 0z" fill="#d9a98a"/><path d="M39 64q9 10 18 0l4 3-13 11-13-11z" fill="#f5f5f6"/><path d="M30 34q0 27 18 27t18-27q0-16-18-16T30 34z" fill="#eec3a4"/><path d="M28 38C24 16 36 8 50 9c15 0 22 10 18 29-2-7-5-11-9-13-9 4-18 4-25 2-3 3-5 6-6 11z" fill="#3a3235"/><circle cx="41" cy="40" r="2.200" fill="#3a3235"/><circle cx="55" cy="40" r="2.200" fill="#3a3235"/><path d="M43 49q5 4 10 0" fill="none" stroke="#3a3235" stroke-width="2.200" stroke-linecap="round"/></svg>`,
+ f:`<svg class="sxi" viewBox="0 0 96 96" aria-hidden="true"><path d="M26 36C24 14 36 6 48 6s24 8 22 30c0 14 6 22 8 34-8 6-52 6-60 0 2-12 8-20 8-34z" fill="#3a3235"/><path d="M16 92C17 74 30 67 48 67s31 7 32 25z" fill="currentColor"/><path d="M40 54h16v13q-8 9-16 0z" fill="#d9a98a"/><path d="M31 36q0 25 17 25t17-25q0-16-17-16T31 36z" fill="#eec3a4"/><path d="M30 38c1-12 8-17 20-20 6 9 11 12 16 20 2-16-6-25-18-25S27 22 30 38z" fill="#3a3235"/><circle cx="41" cy="41" r="2.200" fill="#3a3235"/><circle cx="55" cy="41" r="2.200" fill="#3a3235"/><path d="M43 50q5 4 10 0" fill="none" stroke="#3a3235" stroke-width="2.200" stroke-linecap="round"/></svg>`};
+const IC={body:'<circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3.500-8 8-8s8 3 8 8"/>',weight:'<rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 11a4 4 0 0 1 8 0zM12 11l1.500-2.500"/>',act:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',pace:'<path d="M4 18a8.500 8.500 0 1 1 16 0M12 15l4-5"/>',plan:'<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'};
+const head=(t,s='')=>`<div class="oh"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[cur]}</svg></span><h2 id="obT">${t}</h2></div>${s?`<p>${s}</p>`:''}`;
+/* rulers: [min,max,step], px per step, small tick and big tick in steps */
+const RU={age:['อายุ','ปี',RNG.age,14,1,5],h:['ส่วนสูง','ซม.',RNG.h,10,1,5],w:['ตอนนี้','กก.',RNG.w,8,2,10],target:['เป้าหมาย','กก.',[35,200,.1],8,2,10]};
+function ruler(k){const[n,u,[a,b,s],px,sm,bg]=RU[k],big=bg*s,f=Math.ceil(a/big-1e-9)*big,w=Math.round((b-a)/s)*px;let t='';for(let v=f;v<=b+1e-9;v+=big)t+=`<span style="left:${Math.round((v-a)/s)*px}px">${Math.round(v)}</span>`;
+ return`<div class="rc ${k==='target'?'hot':''}"><label>${n}<span class="v"><input id="ob-${k}" data-k="${k}" type="number" inputmode="decimal" min="${a}" max="${b}" step="${s}" value="${S.ob[k]}">${u}</span></label><div class="rw"><div class="rul" data-k="${k}" aria-hidden="true" tabindex="-1"><div style="--w:${w}px;--s:${sm*px}px;--b:${bg*px}px;--o:${Math.round((f-a)/s)*px}px"><em><i></i>${t}</em></div></div></div></div>`}
+const rOf=k=>document.querySelector(`.rul[data-k="${k}"]`),rPos=(k,v)=>Math.round((v-RU[k][2][0])/RU[k][2][2])*RU[k][3];
+function placeR(k){for(const e of document.querySelectorAll('.rul')){const q=e.dataset.k;if(!k||k===q){e.firstElementChild.style.setProperty('--pad',e.clientWidth/2+'px');e.scrollLeft=rPos(q,S.ob[q])}}}
+let cur,rHold=null,rT={};
+/* one place that changes a number: from a ruler, the keyboard or the chart */
+function setN(k,v,from){const o=S.ob,[a,b,s]=RU[k][2];v=Math.min(b,Math.max(a,Math.round(v/s)*s));v=s<1?r1(v):Math.round(v);let note='';
+ if(k==='target'){o.touched=true;const[x,y]=tRange(o);if(v<x){v=x;note=`ตั้งได้ต่ำสุด ${fmt(x,1)} กก. ${x<o.w?'ตามเกณฑ์ BMI 18.5':'เพราะน้ำหนักตอนนี้อยู่ที่ขอบล่างของเกณฑ์ปกติหรือต่ำกว่าแล้ว'}`}if(v>y){v=y;note=`ตั้งได้สูงสุด ${fmt(y,1)} กก. ในแผนนี้`}}
+ o[k]=v;if(k==='w'){if(!o.touched)o.target=v;else{const[x,y]=tRange(o);o.target=r1(Math.min(y,Math.max(x,o.target)))}if($('ob-target')){$('ob-target').value=o.target;placeR('target')}}
+ if(k==='w'||k==='target'||k==='h')setGoal(o);$('obM').textContent=note;const e=$('ob-'+k);if(e&&from!=='type')e.value=v;if(from!=='rul')placeR(k);if(cur==='weight')drawG();prog()}
+function prog(){const o=S.ob,st=steps(o);$('obP').innerHTML=st.map((_,i)=>`<i class="${i<=o.i?'on':''}"></i>`).join('');$('obC').textContent=`${o.i+1}/${st.length}`}
+const pick=(k,v,c,body)=>`<button type="button" class="${c}" data-k="${k}" data-v="${v}" aria-pressed="${String(S.ob[k])===String(v)}">${body}</button>`;
 function drawOb(){
- const o=S.ob,st=steps(o);o.i=Math.min(o.i,st.length-1);cur=st[o.i];$('obM').textContent='';
- $('obP').firstChild.style.width=(o.i+1)/st.length*100+'%';$('obBack').style.visibility=o.i?'':'hidden';$('obSkip').textContent=prof?'ปิด':'ข้าม';$('obN').textContent=cur==='plan'?'ใช้เป้าหมายนี้':'ถัดไป';
+ const o=S.ob,st=steps(o);o.i=Math.min(o.i,st.length-1);cur=st[o.i];$('obM').textContent='';prog();
+ $('obBack').style.visibility=o.i?'':'hidden';$('obSkip').textContent=prof?'ปิด':'ข้าม';$('obN').textContent=cur==='plan'?'ใช้เป้าหมายนี้':st[o.i+1]==='plan'?'ดูแผนของฉัน':'ถัดไป';
  let x='';
- if(cur==='sex')x=head('เพศของคุณ','ใช้ในสูตรคำนวณการเผาผลาญ')+opts('sex',[['m','ชาย'],['f','หญิง']],o.sex);
- if(cur==='cond')x=head('ตอนนี้ตั้งครรภ์หรือให้นมลูกอยู่ไหม','ร่างกายต้องการพลังงานมากขึ้น แอปจะไม่ตั้งแผนลดน้ำหนักให้ในช่วงนี้')+opts('cond',[['','ไม่ใช่'],['preg','ตั้งครรภ์'],['feed','ให้นมลูก']],o.cond);
- if(cur==='age')x=head('อายุเท่าไร','สูตรนี้ใช้กับผู้ใหญ่อายุ 18 ปีขึ้นไป')+dial('age',o.age,RNG.age,'ปี');
- if(cur==='h')x=head('ส่วนสูงเท่าไร')+dial('h',o.h,RNG.h,'เซนติเมตร');
- if(cur==='w')x=head('น้ำหนักตอนนี้')+dial('w',o.w,RNG.w,'กิโลกรัม');
- if(cur==='act')x=head('แต่ละสัปดาห์ขยับตัวแค่ไหน','ถ้าลังเล เลือกระดับที่ต่ำกว่า')+opts('act',ACT,o.act);
- if(cur==='goal'){if(o.goal==='lose'&&!canLose(o))o.goal=null;x=head('เป้าหมายของคุณ')+opts('goal',GOALS.map(g=>g[0]==='lose'&&!canLose(o)?[...g,'น้ำหนักตอนนี้อยู่ที่ขอบล่างของเกณฑ์ปกติหรือต่ำกว่าแล้ว',1]:g),o.goal)}
- if(cur==='target'){const[a,b]=tRange(o);if(!(o.target>=a&&o.target<=b))o.target=Math.min(b,Math.max(a,o.goal==='lose'?half(o.w*.95):half(o.w*1.05)));x=head('น้ำหนักที่อยากไปถึง',o.goal==='lose'?`ตั้งได้ต่ำสุด ${a} กก. ตามเกณฑ์ BMI 18.5`:'')+dial('target',o.target,[a,b,.5],'กิโลกรัม')}
- if(cur==='pace'){const ps=o.goal==='lose'?[.25,.5,.75]:[.25,.5];if(!ps.includes(o.pace))o.pace=.5;x=head('อยากไปเร็วแค่ไหน','ค่อยเป็นค่อยไปมักทำต่อเนื่องได้ง่ายกว่า')+opts('pace',ps.map((p,i)=>{const q=plan({...o,pace:p});return[p,['ค่อย ๆ ไป','กำลังดี','เร็ว'][i]+` ${p} กก. ต่อสัปดาห์`,`วันละ ${fmt(q.kcal)} kcal`+(q.weeks?` ประมาณ ${fmt(q.weeks)} สัปดาห์`:'')+(q.held?' (ปรับไม่ให้ต่ำเกินไปแล้ว)':'')]}),o.pace)}
+ if(cur==='body')x=head('ข้อมูลพื้นฐานของคุณ','ใช้คำนวณพลังงานที่ร่างกายเผาผลาญ')+`<div class="pk2" role="group" aria-label="เพศ">${pick('sex','m','',SEX.m+'ชาย')}${pick('sex','f','',SEX.f+'หญิง')}</div>`
+  +(o.sex==='f'?`<p style="margin:14px 0 0">ตอนนี้ตั้งครรภ์หรือให้นมลูกอยู่ไหม</p><div class="pk2 s3" style="margin-top:8px">${pick('cond','','','ไม่ใช่')}${pick('cond','preg','','ตั้งครรภ์')}${pick('cond','feed','','ให้นมลูก')}</div>`:'')+ruler('age')+ruler('h');
+ if(cur==='weight')x=head(o.cond?'น้ำหนักตอนนี้':'น้ำหนักตอนนี้ และเป้าหมาย',o.cond?'ช่วงตั้งครรภ์หรือให้นม แอปจะไม่ตั้งแผนลดน้ำหนักให้':'ดูแนวโน้มเป็นหลัก ไม่ใช่ตัวเลขวันเดียว')+ruler('w')+(o.cond?'':ruler('target'))+'<div id="oGc"></div>';
+ if(cur==='act')x=head('วันปกติของคุณเป็นแบบไหน','เลือกที่ใกล้เคียงที่สุด ถ้าลังเล เลือกระดับที่ต่ำกว่า')+actView(o);
+ if(cur==='pace')x=head('อยากไปเร็วแค่ไหน',o.goal==='lose'?'ช้ากว่ามักหิวน้อยกว่า และทำต่อเนื่องได้ง่ายกว่า':'ค่อย ๆ เพิ่มช่วยให้ได้ไขมันน้อยกว่า')+'<div id="oPc"></div>';
  if(cur==='plan')x=planView(o);
- $('obB').innerHTML=x;fact();$('ob').scrollTop=0;
-}
-function planView(o){const q=plan(o),end=new Date();end.setDate(end.getDate()+q.weeks*7);const up=o.target>o.w,y1=up?100:34,y2=up?34:100;
- return head('พลังงานที่แนะนำต่อวัน')+`<div class="kc"><b>${fmt(q.kcal)}</b>กิโลแคลอรี</div><div class="tri">${[['โปรตีน',q.p],['คาร์บ',q.c],['ไขมัน',q.f]].map(([n,v])=>`<div class="fact">${n}<b>${fmt(v)} ก.</b></div>`).join('')}</div>`
- +(q.weeks?`<div class="fact" style="margin-top:12px">คาดว่าจะถึง <b>${fmt(o.target,1)} กก.</b> ราวเดือน${end.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}<svg id="proj" viewBox="0 0 340 130" role="img" aria-label="น้ำหนักจาก ${o.w} ไป ${o.target} กิโลกรัม"><path d="M30 ${y1}C130 ${y1} 190 ${y2} 310 ${y2}V126H30Z" fill="var(--red)" opacity=".22"/><path d="M30 ${y1}C130 ${y1} 190 ${y2} 310 ${y2}" fill="none" stroke="var(--red)" stroke-width="4"/><g fill="var(--ink)" font-size="15"><circle cx="30" cy="${y1}" r="6"/><circle cx="310" cy="${y2}" r="6"/><text x="22" y="${y1-14}">ตอนนี้ ${fmt(o.w,1)} กก.</text><text x="318" y="${y2-14}" text-anchor="end">${fmt(o.target,1)} กก.</text></g></svg><small>เส้นนี้เป็นการประมาณ น้ำหนักจริงมักเปลี่ยนช้าลงเมื่อเวลาผ่านไป</small></div>`:'')
+ $('obB').innerHTML=x;if(cur==='weight')drawG();if(cur==='pace')drawP();placeR();$('ob').scrollTop=0}
+const POSE=['sit','walk','run','lift','work'];
+function actView(o){const ts=ACT.map(a=>plan({...o,goal:'keep',act:a[0]}).tdee),lo=ts[0],hi=ts[4],i=ACT.findIndex(a=>a[0]===o.act);
+ return`<div class="oc"><div class="top"><h3>ใช้พลังงานต่อวันโดยประมาณ</h3></div><div class="bn">${i<0?'–':fmt(Math.round(ts[i]/10)*10)} <small>kcal ต่อวัน</small></div><div class="bars">${ts.map((t,j)=>`<div class="${i===j?'on':''}">${fmt(Math.round(t/10)*10)}${mas(POSE[j])}<i style="height:${26+(t-lo)/(hi-lo)*68}px"></i></div>`).join('')}</div></div><div class="pk2">${ACT.map(([v,n,s],j)=>pick('act',v,j===4?'wide':'',mas(POSE[j])+`${n}<small>${s}</small>`)).join('')}</div>`}
+const word3=b=>b<18.5?'ต่ำกว่าเกณฑ์':b<23?'อยู่ในเกณฑ์ปกติ':b<25?'สูงกว่าเกณฑ์เล็กน้อย':'สูงกว่าเกณฑ์';
+function drawG(){const o=S.ob,d=r1(o.target-o.w),b=bmi(o.w,o.h),c=$('oGc');if(!c)return;
+ const B=`<p style="color:var(--mute);font-size:14px;margin:12px 0 0">BMI ตอนนี้ ${fmt(b,1)} ${word3(b)} ตามเกณฑ์คนเอเชีย (ปกติ 18.5 ถึง 22.9) ค่านี้ไม่ได้แยกกล้ามเนื้อกับไขมัน</p>`;
+ if(o.cond){c.innerHTML=B;return}
+ const k=Math.max(-1,Math.min(1,d/Math.max(10,o.w*.2))),y1=d>0?116:62,y2=d?y1-k*(d>0?60:72):y1,cv=`M28 ${y1}C120 ${y1} 170 ${y2} 262 ${y2}`,five=d<=-o.w*.05-.5,t=five?Math.min(.9,Math.max(.25,.5*Math.cbrt((.05*o.w)/-d)*1.1)):0;
+ /* point on the curve at t */
+ const X=(1-t)**3*28+3*(1-t)**2*t*120+3*(1-t)*t*t*170+t**3*262,Y=(1-t)**3*y1+3*(1-t)**2*t*y1+3*(1-t)*t*t*y2+t**3*y2;
+ const svg=`<svg id="oG" viewBox="0 0 326 190" role="img" aria-label="น้ำหนักจาก ${o.w} ไป ${o.target} กิโลกรัม"><path d="M0 ${y2}H326" stroke="var(--track)" stroke-width="2" stroke-dasharray="6 6"/><path d="${cv}V180H28Z" fill="var(--red)" opacity=".16"/><path d="${cv}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="${y1}" r="8" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><text x="18" y="${y1-20}" fill="var(--ink)" font-size="16" font-weight="600">${fmt(o.w,1)}</text>${five?`<circle cx="${X}" cy="${Y}" r="5.500" fill="var(--card)" stroke="#f0c36a" stroke-width="3.500"/><text x="${X+10}" y="${Y-9}" font-size="14" font-weight="600" fill="#f0c36a">ด่านแรก −5% ${fmt(o.w*.95,1)}</text>`:''}<g id="oGh"><rect x="200" y="0" width="126" height="190" fill="transparent"/><g transform="translate(226 ${y2-70})">${mas('flag','width="76" height="72"')}</g><rect x="226" y="${y2}" width="76" height="28" rx="10" fill="var(--ink)"/><text x="264" y="${y2+20}" text-anchor="middle" font-size="16" font-weight="700" fill="#b3151a">${fmt(o.target,1)}</text></g></svg>`;
+ const html=`<div class="top"><div><h3>${d?'จากตอนนี้ถึงเป้าหมาย':'เป้าหมายของคุณ'}</h3><div class="bn" ${d?'':'style="font-size:30px;margin-top:6px"'}>${d?`${d<0?'−':'+'}${fmt(Math.abs(d),1)} <small>กก.</small>`:'รักษาน้ำหนัก'}</div></div>${d?`<span class="pill">${fmt(Math.abs(d)/o.w*100,1)}% ของน้ำหนักตัว</span>`:''}</div>`;
+ if(!$('oGt'))c.innerHTML='<div class="oc"><div id="oGt"></div><div id="oGs"></div><p style="text-align:center;color:var(--mute);font-size:14px;margin:4px 0 0">ลากตัวพริกขึ้นลงเพื่อปรับเป้าหมาย</p></div><div id="oGb"></div>';
+ $('oGt').innerHTML=html;$('oGs').innerHTML=svg;$('oGb').innerHTML=B}
+function drawP(){const o=S.ob,mx=paceMax(o),top=o.goal==='lose'?1:.6,c=$('oPc');
+ if(mx<.1){o.pace=.1;c.innerHTML=`<div class="oc">${mas('walk','height="90"')}<p>พลังงานที่คุณใช้ต่อวันใกล้กับขั้นต่ำที่ควรกินแล้ว แอปจึงไม่ลดอาหารลงอีก ลองเพิ่มการขยับตัว หรือกลับไปเลือกรักษาน้ำหนัก</p></div>`;return}
+ o.pace=Math.round(Math.min(mx,Math.max(.1,o.pace))*20)/20;const q=plan(o),f=o.pace/mx,lab=f<.5?'ค่อย ๆ ไป':f<.9?'กำลังดี':'เร็ว';
+ const at=w=>{const d=new Date();d.setDate(d.getDate()+w*7);return d},end=at(q.weeks),fast=plan({...o,pace:mx}).weeks;
+ if(!$('oPr')){c.innerHTML='<div id="oPa"></div><div class="ps"><b id="oPl"></b><input type="range" id="oPr" aria-label="ความเร็วต่อสัปดาห์" step=".05"><div><span>0.1 กก.</span><span id="oPx" style="color:#f0a36a"></span></div></div><div id="oPb"></div>';const e=$('oPr');e.min=.1;e.max=top}
+ const e=$('oPr'),pc=v=>(v-.1)/(top-.1)*100;e.value=o.pace;e.setAttribute('aria-valuetext',`${o.pace} กิโลกรัมต่อสัปดาห์`);e.style.setProperty('--bgp',`linear-gradient(90deg,var(--red) ${pc(o.pace)}%,transparent ${pc(o.pace)}% ${pc(mx)}%,transparent 0),linear-gradient(90deg,var(--track) ${pc(mx)}%,transparent 0),repeating-linear-gradient(135deg,#6b4a2c 0 5px,#2e2e31 5px 11px)`);
+ $('oPl').textContent=`เร็วสุดที่แนะนำ ${fmt(mx,2)} กก.`;$('oPl').style.left=Math.min(74,Math.max(26,pc(mx)))+'%';$('oPx').textContent=mx<top?'เร็วเกินไปสำหรับคุณ':'';
+ $('oPa').innerHTML=`<div class="oc"><div class="top"><span class="pill">${lab}</span>${mas(f<.5?'walk':'run','height="76"')}</div><div class="bn" style="margin-top:-22px">${fmt(o.pace,2)} <small>กก. ต่อสัปดาห์</small></div><div class="two" style="margin-top:12px"><div class="fact">กินวันละ<br><b style="font-size:21px">${fmt(q.kcal)} kcal</b></div><div class="fact">ถึง ${fmt(o.target,1)} กก.<br><b style="font-size:21px">${end.toLocaleDateString('th-TH',{month:'short',year:'2-digit'})}</b></div></div></div>`;
+ const up=o.target>o.w,ya=up?112:26,yb=up?26:112,T=Math.max(q.weeks,fast)*1.1+1,x=w=>18+w/T*290,n=Math.min(4,Math.max(2,Math.floor(T/4)));
+ $('oPb').innerHTML=`<div class="oc"><div class="top"><div><h3>ด้วยความเร็วนี้</h3><div class="bn" style="font-size:32px">${fmt(q.weeks)} สัปดาห์ <small>ถึงเป้าหมาย</small></div></div><span class="pill g">${end.toLocaleDateString('th-TH',{day:'numeric',month:'short'})}</span></div><svg viewBox="0 0 326 150" role="img" aria-label="ใช้เวลา ${q.weeks} สัปดาห์" style="display:block;width:100%;margin-top:10px"><path d="M10 ${yb}H316" stroke="var(--track)" stroke-width="2" stroke-dasharray="6 6"/><path d="M18 ${ya}L${x(q.weeks)} ${yb}H316V124H18Z" fill="var(--red)" opacity=".14"/>${fast<q.weeks-1?`<path d="M18 ${ya}L${x(fast)} ${yb}" stroke="#8d8d94" stroke-width="2.500" stroke-dasharray="4 5"/>`:''}<path d="M18 ${ya}L${x(q.weeks)} ${yb}H316" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="${ya}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><circle cx="${x(q.weeks)}" cy="${yb}" r="8" fill="var(--red)" stroke="var(--card)" stroke-width="3"/><g font-size="15" font-weight="600" fill="var(--ink)"><text x="32" y="${ya+(up?-10:-6)}">${fmt(o.w,1)}</text><text x="${x(q.weeks)}" y="${yb+(up?-12:-14)}" text-anchor="middle">${fmt(o.target,1)}</text></g><g font-size="13" fill="var(--mute)">${[...Array(n)].map((_,i)=>{const w=T*(i+.5)/n;return`<text x="${x(w)}" y="143" text-anchor="middle">${at(w).toLocaleDateString('th-TH',{month:'short',...(T>50?{year:'2-digit'}:{})})}</text>`}).join('')}</g></svg>${fast<q.weeks-1?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">เส้นประคือความเร็วสุดที่แนะนำ ใช้ ${fmt(fast)} สัปดาห์</p>`:''}</div>`}
+function planView(o){const q=plan(o),end=new Date();end.setDate(end.getDate()+q.weeks*7);
+ return head('แผนของคุณพร้อมแล้ว')+`<div class="oc"><div class="top"><h3>พลังงานที่แนะนำต่อวัน</h3>${mas('flag','height="84" style="margin:-4px 0 -30px"')}</div><div class="bn" style="font-size:60px">${fmt(q.kcal)} <small>kcal</small></div><div class="tri" style="margin-top:12px">${[['โปรตีน',q.p],['คาร์บ',q.c],['ไขมัน',q.f]].map(([n,v])=>`<div class="fact">${n}<b>${fmt(v)} ก.</b></div>`).join('')}</div></div>`
+ +(q.weeks?`<div class="oc"><h3>คาดว่าจะถึง ${fmt(o.target,1)} กก.</h3><div class="bn" style="font-size:28px;margin-top:4px">${end.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</div><p style="margin:6px 0 0;font-size:14px;color:var(--mute)">จาก ${fmt(o.w,1)} กก. ใช้ประมาณ ${fmt(q.weeks)} สัปดาห์ น้ำหนักจริงมักเปลี่ยนช้าลงเมื่อเวลาผ่านไป</p></div>`:'')
  +(q.held?`<p>ปรับพลังงานขึ้นเพื่อไม่ให้ต่ำกว่าที่ร่างกายใช้ตอนพัก${q.weeks?' จึงอาจใช้เวลานานกว่าความเร็วที่เลือก':' แผนนี้จึงอาจไม่ทำให้น้ำหนักลด ลองเพิ่มการขยับตัวแทน'}</p>`:'')
  +(o.cond==='preg'?'<p><b>ตัวเลขนี้ยังไม่รวมพลังงานที่ต้องเพิ่มตามอายุครรภ์</b> ให้แพทย์หรือคลินิกฝากครรภ์ช่วยกำหนดเป้าหมาย</p>':o.cond==='feed'?'<p>บวกพลังงานสำหรับให้นมไว้ 500 kcal แล้ว ความต้องการจริงขึ้นกับว่าให้นมแม่ล้วนหรือไม่ ควรให้แพทย์ช่วยดูด้วย</p>':'')
  +`<details><summary>ดูวิธีคำนวณ</summary><p>พลังงานตอนพัก ${fmt(q.bmr)} kcal (สูตร Mifflin-St Jeor)<br>คูณระดับกิจกรรม ${o.act}${q.feed?' บวกให้นม 500':''} ได้พลังงานที่ใช้ต่อวัน ${fmt(q.tdee)} kcal<br>${q.kcal<q.tdee-10?'ลดลง':'เพิ่มขึ้น'} ${fmt(Math.abs(q.kcal-q.tdee))} kcal ตามเป้าหมายและการปัดเศษ</p></details><p><small>เป็นค่าประมาณสำหรับผู้ใหญ่สุขภาพทั่วไป หากมีโรคประจำตัวหรือเคยมีปัญหาเรื่องการกิน ควรปรึกษาแพทย์หรือนักกำหนดอาหารก่อน</small></p>`}
-function fact(){const o=S.ob,el=$('obF');if(!el)return;
- if(cur==='w'){const b=bmi(o.w,o.h),t=b<18.5?'ต่ำกว่าเกณฑ์':b<23?'อยู่ในเกณฑ์ปกติ':b<25?'สูงกว่าเกณฑ์เล็กน้อย':'สูงกว่าเกณฑ์';el.innerHTML=`<p class="fact">BMI <b>${fmt(b,1)}</b> ${t}<br><small>ตามเกณฑ์คนเอเชีย ช่วงปกติ 18.5 ถึง 22.9 ค่านี้ไม่ได้แยกกล้ามเนื้อกับไขมัน</small></p>`}
- if(cur==='target')el.innerHTML=`<p class="fact">${o.goal==='lose'?'ลดลง':'เพิ่มขึ้น'} <b>${fmt(Math.abs(o.target-o.w),1)} กก.</b> หรือ ${fmt(Math.abs(o.target-o.w)/o.w*100,1)}% ของน้ำหนักตอนนี้</p>`}
-function setV(v,from){const e=$('obV'),a=+e.min,b=+e.max;if(from!=='type')v=Math.min(b,Math.max(a,v));if(from!=='type')e.value=v;if(v>=a&&v<=b){S.ob[e.dataset.k]=v;$('obR').value=v;$('obM').textContent='';fact()}}
-$('obB').addEventListener('input',e=>{if(e.target.id==='obV')setV(parseFloat(e.target.value),'type');if(e.target.id==='obR')setV(+e.target.value)});
-$('obB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=S.ob;
- if(b.dataset.st)return setV((+$('obV').value||+$('obV').min)+ +b.dataset.st);
- const k=b.dataset.k;if(!k)return;o[k]=k==='act'||k==='pace'?+b.dataset.v:b.dataset.v;if(k==='sex'&&o.sex==='m')o.cond='';if(k==='cond'&&o.cond)o.goal='keep';
- o.i++;drawOb()});
-$('ob').querySelector('form').onsubmit=async e=>{e.preventDefault();const o=S.ob,v=$('obV');
- if(v){const n=parseFloat(v.value);if(!(n>=+v.min&&n<=+v.max)){$('obM').textContent=`ใส่ได้ระหว่าง ${v.min} ถึง ${v.max}`;return}}
- if(['sex','act','goal'].includes(cur)&&o[cur]==null){$('obM').textContent='เลือกหนึ่งข้อก่อน';return}
- if(cur!=='plan'){o.i++;drawOb();return}
- const q=plan(o),{i,...p}=o;p.start=today();const g={kcal:q.kcal,p:q.p,c:q.c,f:q.f,na:goal.na};$('obN').disabled=true;
+$('obB').addEventListener('scroll',e=>{const t=e.target;if(!t.classList?.contains('rul'))return;const k=t.dataset.k,[,,[a,,s],px]=RU[k],v=a+Math.round(t.scrollLeft/px)*s;if(document.activeElement===$('ob-'+k)&&rHold!==k)return;
+ if(rHold===k&&Math.abs(v-S.ob[k])>s/2)setN(k,v,'rul');clearTimeout(rT[k]);rT[k]=setTimeout(()=>{if(S.ob&&cur&&!rDown){if(rHold===k)rHold=null;placeR(k)}},160)},true);
+/* rHold: the ruler a person is moving, so scrolling done by the app never changes a number */
+let rDown=null;
+$('obB').addEventListener('pointerdown',e=>{const t=e.target.closest('.rul');if(t){rHold=t.dataset.k;$('ob-'+rHold).blur();rDown={t,x:e.clientX,l:t.scrollLeft,m:e.pointerType==='mouse'};if(rDown.m)t.setPointerCapture(e.pointerId);return}
+ if(e.target.closest('#oGh')){e.preventDefault();rDown={g:1,y:e.clientY,v:S.ob.target};$('oGs').setPointerCapture(e.pointerId)}});
+$('obB').addEventListener('pointermove',e=>{if(!rDown)return;if(rDown.m)rDown.t.scrollLeft=rDown.l-(e.clientX-rDown.x);if(rDown.g)setN('target',rDown.v-(e.clientY-rDown.y)*.1)});
+const rUp=()=>{const d=rDown;rDown=null;if(d?.t)d.t.dispatchEvent(new Event('scroll'))};$('obB').addEventListener('pointerup',rUp);$('obB').addEventListener('pointercancel',e=>{if(rDown?.t&&!rDown.m){rDown=null}else rUp()});
+$('obB').addEventListener('wheel',e=>{const t=e.target.closest('.rul');if(t&&Math.abs(e.deltaX)>Math.abs(e.deltaY))rHold=t.dataset.k},{passive:true});
+addEventListener('resize',()=>{if(S.ob)placeR()});
+$('obB').addEventListener('input',e=>{const k=e.target.dataset.k;if(e.target.id==='oPr'){S.ob.pace=Math.min(paceMax(S.ob),+e.target.value);drawP();return}if(!k)return;const v=parseFloat(e.target.value),[a,b]=RU[k][2];if(v>=a&&v<=b)setN(k,v,'type')});
+$('obB').addEventListener('change',e=>{const k=e.target.dataset.k;if(k&&RU[k]){const v=parseFloat(e.target.value);if(!(v>=RU[k][2][0]&&v<=RU[k][2][1]))$('obM').textContent=`${RU[k][0]} ใส่ได้ระหว่าง ${RU[k][2][0]} ถึง ${RU[k][2][1]}`;e.target.value=S.ob[k];placeR(k)}});
+$('obB').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const o=S.ob,k=b.dataset.k;o[k]=k==='act'?+b.dataset.v:b.dataset.v;if(k==='sex'&&o.sex==='m')o.cond='';if(k==='cond'||k==='sex')setGoal(o);const y=$('ob').scrollTop;drawOb();$('ob').scrollTop=y;$('obB').querySelector(`[data-k="${k}"][data-v="${o[k]}"]`)?.focus({preventScroll:true})});
+$('ob').querySelector('form').onsubmit=async e=>{e.preventDefault();const o=S.ob;
+ if(document.activeElement?.dataset?.k)document.activeElement.blur();
+ if(cur==='body'&&!o.sex){$('obM').textContent='เลือกเพศก่อน';$('ob').scrollTop=0;return}
+ if(cur==='act'&&o.act==null){$('obM').textContent='เลือกหนึ่งข้อก่อน';return}
+ if(cur!=='plan'){if(cur==='body'&&!o.cond&&o.touched)o.target=r1(Math.min(tRange(o)[1],Math.max(tRange(o)[0],o.target)));setGoal(o);o.i++;drawOb();return}
+ const q=plan(o),{i,touched,...p}=o;p.start=today();const g={kcal:q.kcal,p:q.p,c:q.c,f:q.f,na:goal.na};$('obN').disabled=true;
  try{if(!col)throw 0;await col.doc('settings').set({...g,profile:p});goal=g;prof=p;$('ob').close();draw();drawW();toast('ตั้งเป้าหมายแล้ว');if(latest()?.date!==p.start)putW(p.start,p.w).catch(()=>{})}catch{$('obM').textContent='บันทึกไม่สำเร็จ ลองกดอีกครั้ง'}finally{$('obN').disabled=false}};
 $('obBack').onclick=()=>{S.ob.i--;drawOb()};$('obSkip').onclick=()=>$('ob').close();
 $('ob').addEventListener('close',()=>{S.ob=null;try{localStorage.setItem('ob-seen','1')}catch{}});
