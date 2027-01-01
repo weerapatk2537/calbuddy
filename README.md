@@ -45,3 +45,7 @@
 ## photos.json
 
 รูปตัวอย่างจาก Wikimedia Commons: `[[ชื่อเมนู,…], ที่อยู่ไฟล์, สัญญาอนุญาต?, ผู้ถ่าย?]` (ถ้าไม่มีสองช่องท้าย เว็บจะอ่านจาก Commons ตอนเปิดรูปใหญ่) โหลดจากเซิร์ฟเวอร์ของ Wikimedia โดยตรง เมนูที่ไม่มีในแอปใช้ Gemini ร่วมกับวิกิพีเดีย (CC BY-SA 4.0) และ Open Food Facts (ODbL)
+
+## avatar.js
+
+ไก่ 3 มิติ สร้างจาก `src/avatar.src.js` รวมกับ three.js 0.170.0 (MIT): `npx esbuild src/avatar.src.js --bundle --minify --format=esm --outfile=avatar.js` รูปร่างมาจาก BMI และเวลาออกกำลังกาย 14 วัน ระดับและของแต่งตัวอยู่ใน `users/<uid>/main/game`
