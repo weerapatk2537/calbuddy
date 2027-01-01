@@ -37,3 +37,7 @@
 ## แหล่งข้อมูลอาหาร
 
 `foods.json` รวมข้อมูลที่แปลงแล้วจาก USDA Standard Reference, Canadian Nutrient File (Health Canada), ANSES CIQUAL (Open Licence), Max Rubner-Institut BLS 4.0 (CC BY 4.0, DOI 10.25826/Data20251217-134202-0) และ 文部科学省「日本食品標準成分表（八訂）増補2023年」 ผ่าน github.com/w918968-sudo/jp-food-and-prefecture-data (CC BY 4.0) รายละเอียดการแปลงอยู่ในเมนู "ดูแหล่งข้อมูลโภชนาการ"
+
+## menu.json
+
+เมนูในช่องค้นหา 250 รายการ: `[ชื่อ, ชื่ออื่น, หน่วยบริโภค, [[ส่วนประกอบ, รหัสใน foods.json, กรัม], …]]` ปริมาณเป็นค่าประมาณที่จัดทำเอง สารอาหารคำนวณจาก `foods.json` เมื่อแก้ไฟล์นี้ให้เพิ่มเลข `?v=` ใน `index.html`
