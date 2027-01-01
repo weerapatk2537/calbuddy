@@ -1,6 +1,6 @@
 /* Firebase side of the site: sign-in, one private data area per person, and AI calls.
    The page asks for three things through claude.use(): db, user and sample. */
-import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModel, aiPerDay } from "./config.js";
+import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModels, aiPerDay } from "./config.js?v=2";
 const V = "https://www.gstatic.com/firebasejs/13.5.1/";
 const CONSENT = 1;
 const $ = (i) => document.getElementById(i);
@@ -68,7 +68,14 @@ async function main() {
   });
 
   /* ---- AI: only the food photo and the note are sent, never the profile or health logs ---- */
-  let gen;
+  let M, ai;
+  /* A fixed answer shape keeps the reply valid JSON. */
+  const shape = (first) => {
+    const { Schema: S } = M;
+    if (!first) return S.array({ items: S.integer() });
+    const part = S.object({ properties: { n: S.string(), en: S.string(), ja: S.string(), g: S.number(), v: S.array({ items: S.number() }), label: S.boolean() }, optionalProperties: ["label"] });
+    return S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), parts: S.array({ items: part }) } }) }), note: S.string() } });
+  };
   const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
   const err = (code) => ({ code, message: code });
   async function json(prompt, o = {}) {
@@ -76,20 +83,27 @@ async function main() {
     const uid = current, d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const first = !prompt.startsWith("จับคู่"), use = F.doc(fs, "users", uid, "usage", day);
     if (first) { const u = await F.getDoc(use); if ((u.data()?.n || 0) >= aiPerDay) throw err("daily_cap"); await F.setDoc(use, { n: F.increment(1) }, { merge: true }); }
-    try {
-      if (!gen) { const M = await import(`${V}firebase-ai.js`); gen = M.getGenerativeModel(M.getAI(app, { backend: new M.GoogleAIBackend() }), { model: aiModel, generationConfig: { responseMimeType: "application/json" } }); }
-      const parts = [{ text: prompt }];
-      for (const b of o.images || []) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(b) } });
-      const r = await gen.generateContentStream(parts, { signal: o.signal });
-      let text = "";
-      for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.({ text }); }
-      try { return JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, "")); } catch { throw err("invalid_json"); }
-    } catch (e) {
-      if (o.signal?.aborted) throw err("cancelled");
-      if (["invalid_json", "cancelled"].includes(e?.code)) throw e;
-      console.error(e);
-      throw err(/429|quota|RESOURCE_EXHAUSTED/i.test(String(e?.message)) ? "rate_limited" : /app.?check|401|403/i.test(String(e?.message)) ? "not_granted" : "upstream_error");
+    if (!ai) { M = await import(`${V}firebase-ai.js`); ai = M.getAI(app, { backend: new M.GoogleAIBackend() }); }
+    const parts = [{ text: prompt }];
+    for (const b of o.images || []) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(b) } });
+    let last;
+    /* Each model has its own free quota, so the next one takes over when one is full or fails. */
+    for (const model of aiModels) {
+      try {
+        const gen = M.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", responseSchema: shape(first) } });
+        const r = await gen.generateContentStream(parts, { signal: o.signal });
+        let text = "";
+        for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.({ text }); }
+        try { return JSON.parse(text); } catch { throw err("invalid_json"); }
+      } catch (e) {
+        if (o.signal?.aborted) throw err("cancelled");
+        console.warn(model, e);
+        const m = String(e?.message);
+        last = e?.code === "invalid_json" ? e : err(/429|quota|RESOURCE_EXHAUSTED/i.test(m) ? "rate_limited" : /app.?check|401|403/i.test(m) ? "not_granted" : "upstream_error");
+        if (last.code === "not_granted") break;
+      }
     }
+    throw last;
   }
 
   function open(user) {

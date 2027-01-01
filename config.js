@@ -11,5 +11,5 @@ export const firebaseConfig = {
 };
 export const recaptchaEnterpriseKey = "6LeyClYuAAAAAHprN_TGuPkHde7oGQTXFUdeydyY"; // site key จาก reCAPTCHA Enterprise
 export const contactEmail = "weeraphat.kongkul@gmail.com";           // อีเมลติดต่อเรื่องข้อมูลส่วนบุคคล แสดงในหน้าความเป็นส่วนตัว
-export const aiModel = "gemini-3.8-flash";
+export const aiModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]; // ใช้ตัวแรกก่อน ถ้าเต็มหรือผิดพลาดจึงใช้ตัวถัดไป
 export const aiPerDay = 10;               // จำนวนครั้งที่คำนวณด้วย AI ต่อคนต่อวัน
