@@ -1,8 +1,8 @@
 /* Firebase side of the site: sign-in, one private data area per person, and AI calls.
    The page asks for three things through claude.use(): db, user and sample. */
-import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModels, aiPerDay } from "./config.js?v=2";
+import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModels, aiPerDay, coachPerDay } from "./config.js?v=3";
 const V = "https://www.gstatic.com/firebasejs/13.5.1/";
-const CONSENT = 1;
+const CONSENT = 2; // 2: adds the Coach AI summary
 const $ = (i) => document.getElementById(i);
 const say = (t) => { $("gMsg").textContent = t; };
 const show = (id) => { for (const x of ["gIn", "gOk"]) $(x).hidden = x !== id; };
@@ -106,8 +106,36 @@ async function main() {
     throw last;
   }
 
+  async function chat(messages, system, o = {}) {
+    if (blockedRegion) throw err("region");
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, use = F.doc(fs, "users", current, "usage", day);
+    const u = await F.getDoc(use); if ((u.data()?.c || 0) >= coachPerDay) throw err("chat_cap");
+    await F.setDoc(use, { c: F.increment(1) }, { merge: true });
+    if (!ai) { M = await import(`${V}firebase-ai.js`); ai = M.getAI(app, { backend: new M.GoogleAIBackend() }); }
+    const contents = messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+    while (contents.length && contents[0].role !== "user") contents.shift();
+    let last;
+    for (const model of aiModels) {
+      try {
+        const gen = M.getGenerativeModel(ai, { model, systemInstruction: system, generationConfig: { maxOutputTokens: 2048 } });
+        const r = await gen.generateContentStream({ contents }, { signal: o.signal });
+        let text = "";
+        for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.(text); }
+        if (!text.trim()) throw err("upstream_error");
+        return text;
+      } catch (e) {
+        if (o.signal?.aborted) throw err("cancelled");
+        console.warn(model, e);
+        const m = String(e?.message);
+        last = err(/429|quota|RESOURCE_EXHAUSTED/i.test(m) ? "rate_limited" : /app.?check|401|403/i.test(m) ? "not_granted" : "upstream_error");
+        if (last.code === "not_granted") break;
+      }
+    }
+    throw last;
+  }
+
   function open(user) {
-    const sample = { json, limits: async () => ({ images: { maxCount: 4 } }) };
+    const sample = { json, chat, limits: async () => ({ images: { maxCount: 4 } }) };
     window.__cloud({ db: { collection: (p) => wrapQ(sub(user.uid, p)) }, user: { id: async () => user.uid }, sample });
     document.body.classList.remove("locked"); say("");
     $("acWho").textContent = user.email || user.displayName || "บัญชีของคุณ";
