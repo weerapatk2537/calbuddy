@@ -648,7 +648,7 @@ function xaNow(){const T=today(),[A,B]=xaSpan(),now=A===T,one=A===B,a={},w=now?'
  const act=r<.7?'ready':r<=1?'doze':'sleep';return{...o0,act,full:act==='sleep'?Math.min(1,(r-1)/.6):0,n:{ready:now?'พร้อมขยับ':'วันพัก',doze:now?'เริ่มง่วง':'ง่วง',sleep:r>1.3?'หลับสนิท':now?'หลับอยู่':'หลับ'}[act],b:`${w} กิน${one?'':'เฉลี่ย'} ${fmt(e)} จาก ${fmt(goal.kcal)} kcal ${no}`}}
 function xaSay(ms=3800){const s=moNow();if(s.wait)return;const P=s.say||(s.now?(s.L.length?WARM:SAY[s.act]):s.L.length?PAST.warm:PAST[s.act]),a=P.length>1?P.filter(x=>x!==xaL):P,e=$('xaS');xaL=a[Math.floor(Math.random()*a.length)];clearTimeout(xaTm);e.hidden=true;void e.offsetWidth;e.textContent=xaL;e.hidden=false;xaTm=setTimeout(()=>e.hidden=true,ms)}
 /* body levels: the weight range comes from the height and the same BMI limits as look() */
-const DREAM_L=3,DREAM_D=3,dreamOk=()=>lvOf(gm.xp)>=DREAM_L&&gm.days>=DREAM_D;
+const DREAM_L=3,DREAM_D=3,dreamDue=()=>lvOf(gm.xp)>=DREAM_L&&gm.days>=DREAM_D,dreamOk=()=>!!bank?.admin||dreamDue();/* the site owner can preview it at once */
 function kgFrom(x){let k=Math.floor((x-.1)*(prof.h/100)**2*10)/10;while(r1(bmi(k,prof.h))<x)k=r1(k+.1);return k}
 const kgR=f=>{const[a,b]=LR[f];return[f===0?null:kgFrom(a),f===5?null:r1(kgFrom(b)-.1)]},rT2=f=>{const[a,b]=kgR(f);return a==null?`ต่ำกว่า ${fmt(r1(b+.1),1)} กก.`:b==null?`ตั้งแต่ ${fmt(a,1)} กก. ขึ้นไป`:`${fmt(a,1)} ถึง ${fmt(b,1)} กก.`};
 /* only steps toward a healthy weight are offered, from either side */
@@ -660,7 +660,7 @@ function drawDt(){const c=$('dt'),w=kgAt();c.hidden=S.tab!=='def'||!prof||!w||!!
  const f=look(w).form,L=ladder(f),b=bmi(w,prof.h);$('dtN').textContent=LOOK[f];$('dtR').textContent=`ระดับนี้คือ ${rT2(f)} ที่ความสูง ${fmt(prof.h)} ซม. คุณหนัก ${fmt(w,1)} กก. BMI ${fmt(b,1)}`;
  const Z=[['ผอม',13,18.5],['สมส่วน',18.5,23],['ท้วม',23,30],['อ้วนมาก',30,42]],i=Math.max(0,Z.findIndex(z=>r1(b)<z[2])),j=r1(b)>=42?3:i,pos=(j+Math.min(.94,Math.max(.06,(b-Z[j][1])/(Z[j][2]-Z[j][1]))))*25,sel=S.dr==null?-1:[0,0,1,1,2,3][S.dr],E=[kgFrom(18.5),kgFrom(23),kgFrom(30)];
  $('dtB').innerHTML=Z.map((z,n)=>`<i class="${n===sel?'sel':n===j?'on':''}"><span>${z[0]}<br>${n===0?'<'+fmt(E[0],0):n===3?fmt(E[2],0)+'+':fmt(E[n-1],0)+'-'+fmt(E[n],0)}</span></i>`).join('')+`<u style="left:${Math.min(86,Math.max(14,pos))}%">${fmt(w,1)} กก.</u>`;$('dtB').setAttribute('aria-label',`น้ำหนัก ${fmt(w,1)} กก. อยู่ในช่วง ${LOOK[f]}`);
- const ok=dreamOk(),lv=lvOf(gm.xp),x=$('dtX');if(ok&&!gm.dream){gm={...gm,dream:true};saveG();toast('ปลดล็อกหุ่นในฝันแล้ว')}
+ const ok=dreamOk(),lv=lvOf(gm.xp),x=$('dtX');if(dreamDue()&&!gm.dream){gm={...gm,dream:true};saveG();toast('ปลดล็อกหุ่นในฝันแล้ว')}
  if(S.dr!=null&&(!ok||!L.includes(S.dr)||S.dr===f))S.dr=null;
  if(L.length<2){x.innerHTML='<h3>หุ่นในฝัน</h3><p>คุณอยู่ระดับหุ่นดีแล้ว รักษาไว้ด้วยการออกกำลังกาย 300 นาทีทุก 14 วัน</p>';return}
  const tiles=`<div class="dtt ${ok?'':'lock'}">${L.map(k=>`<button ${ok?`data-f="${k}" aria-pressed="${k===(S.dr??f)}"`:'disabled'}><img src="mochi/f${k}.webp" alt=""><span>${LOOK[k]}</span><small>${k===f?'ตอนนี้':ok?'':'ล็อกอยู่'}</small></button>`).join('')}</div>`;
@@ -1060,7 +1060,7 @@ hot?.ready?hot.ready(start):start(hot?.data);
 draw();
 (async()=>{if(!window.claude?.use){state('เข้าสู่ระบบก่อนเพื่อบันทึก');return}
  claude.use('sample').then(async s=>{sample=s;canImg=!!(await s?.limits().catch(()=>null))?.images});
- claude.use('bank').then(b=>{bank=b;$('bkA').hidden=!b?.admin});
+ claude.use('bank').then(b=>{bank=b;$('bkA').hidden=!b?.admin;if(b?.admin)drawDt()});
  const[a,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=a;uid=await u?.id();
  if(!db||!uid){state('บันทึกไม่ได้ ลองเข้าสู่ระบบใหม่');return}
  col=db.collection('data/users/'+uid);sub();
