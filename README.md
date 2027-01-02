@@ -54,3 +54,6 @@
 
 
 แท็บแรกคือ Dashboard โมจิใช้ `act` เพิ่มอีกสี่ท่า `cheer`, `hungry`, `full`, `eat` ตามผลของ `daJ()` ใน index.html
+
+
+ฉากหลังอยู่ใน `ROOMS` ของ `src/avatar.src.js` และรายชื่อใน `SCENES` ของ index.html เพิ่มฉากใหม่โดยเพิ่มทั้งสองที่ ฉากที่เลือกเก็บใน `main/game.bg`
