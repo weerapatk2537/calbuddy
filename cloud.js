@@ -109,7 +109,7 @@ async function main() {
     const first = !prompt.startsWith("จับคู่");
     const [u, , ...imgs] = await Promise.all([first ? usage() : null, loadAI(), ...(o.images || []).map(b64)]);
     if (o.signal?.aborted) throw err("cancelled");
-    if (first) { if (u.n >= aiPerDay) throw err("daily_cap"); u.n++; F.setDoc(u.ref, { n: F.increment(1) }, { merge: true }).catch((e) => console.warn("usage", e)); }
+    if (first) { if (u.n >= (auth.currentUser?.email === contactEmail ? Math.max(40, aiPerDay) : aiPerDay)) throw err("daily_cap"); u.n++; F.setDoc(u.ref, { n: F.increment(1) }, { merge: true }).catch((e) => console.warn("usage", e)); }
     const parts = [{ text: prompt }, ...imgs.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } }))];
     let last;
     /* Each model has its own free quota, so the next one takes over when one is full or fails. */
@@ -174,7 +174,10 @@ async function main() {
       /* owner only, enforced by firestore.rules */
       list: async (n) => (await F.getDocs(F.query(bank, F.orderBy("at", "desc"), F.limit(n)))).docs.map((d) => ({ id: d.id, ...d.data(), at: d.data().at?.toMillis?.() || 0 })),
       mark: (id, st) => F.setDoc(F.doc(bank, id), { st }, { merge: true }), remove: (id) => F.deleteDoc(F.doc(bank, id)),
-      saveMenu: (key, v) => F.setDoc(menus, { m: { [key]: v } }, { merge: true }),
+      saveMenu: (key, v) => F.setDoc(menus, { m: { [key]: v } }, { mergeFields: [new F.FieldPath("m", key)] }),
+      delMenu: (key) => F.setDoc(menus, { m: { [key]: F.deleteField() } }, { mergeFields: [new F.FieldPath("m", key)] }),
+      photo: async (id) => (await F.getDoc(F.doc(fs, "menus", `ph-${id}`))).data()?.d || "",
+      savePhoto: (id, d) => F.setDoc(F.doc(fs, "menus", `ph-${id}`), { d, at: F.serverTimestamp() }),
     };
   }
 

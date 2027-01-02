@@ -60,3 +60,6 @@
 
 
 เหรียญและร้านค้า: กติกาอยู่ใน `PAY`, `earn()`, `visit()` ราคาอยู่ใน `SCENES` ข้อมูลอยู่ใน `main/game` (`coin`, `cg`, `own`, `bg`) ภาพตัวอย่างอยู่ใน `scene/` เอกสาร game มีได้ไม่เกิน 20 ช่องตามกฎฐานข้อมูล ตอนนี้ใช้ 16
+
+## Admin tab
+`admin.js` loads only for the owner (`contactEmail` in `config.js`, enforced by `isAdmin()` in `firestore.rules`). Added or corrected menus live in `menus/all` (`m.<key>`; a key equal to a `menu.json` menu replaces it), photos in `menus/ph-<id>`. Bump `admin.js?v=` in `index.html` when it changes. Photos sent by users are never published.
