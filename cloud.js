@@ -2,7 +2,7 @@
    The page asks for three things through claude.use(): db, user and sample. */
 import { firebaseConfig, recaptchaEnterpriseKey, contactEmail, aiModels, aiPerDay, coachPerDay } from "./config.js?v=3";
 const V = "https://www.gstatic.com/firebasejs/13.5.1/";
-const CONSENT = 2; // 2: adds the Coach AI summary
+const CONSENT = 3; // 2: adds the Coach AI summary, 3: adds the optional menu bank
 const $ = (i) => document.getElementById(i);
 const say = (t) => { $("gMsg").textContent = t; };
 const show = (id) => { for (const x of ["gIn", "gOk"]) $(x).hidden = x !== id; };
@@ -46,9 +46,10 @@ async function main() {
     try {
       const me = await F.getDoc(F.doc(fs, "users", user.uid));
       if (!(me.exists() && me.data().consentVersion >= CONSENT)) {
-        say(""); show("gOk");
+        say(me.exists() ? "มีการปรับปรุงข้อความยินยอม โปรดตรวจอีกครั้ง" : ""); show("gOk");
         await new Promise((ok) => { $("gOkF").onsubmit = run($("gYes"), async () => {
-          if (!$("c18").checked || !$("cData").checked) return say("ต้องยืนยันทั้งสองข้อก่อนใช้งาน");
+          if (!$("c18").checked || !$("cData").checked) return say("ต้องยืนยันสองข้อแรกก่อนใช้งาน");
+          await F.setDoc(F.doc(fs, "users", user.uid, "main", "share"), { on: $("cBank").checked, at: Date.now() });
           await F.setDoc(F.doc(fs, "users", user.uid), { consentAt: F.serverTimestamp(), consentVersion: CONSENT }); ok();
         }); });
       }
@@ -134,9 +135,26 @@ async function main() {
     throw last;
   }
 
+  /* ---- menu bank: opt-in copies of photo meals, reviewed by the site owner ---- */
+  function menuBank(user) {
+    const bank = F.collection(fs, "bank"), ref = (id) => F.doc(bank, `${user.uid}_${id}`), menus = F.doc(fs, "menus", "all");
+    const mine = async () => (await F.getDocs(F.query(bank, F.where("by", "==", user.uid)))).docs;
+    return {
+      admin: !!user.email && user.email === contactEmail,
+      put: (id, v) => F.setDoc(ref(id), { ...v, by: user.uid, at: F.serverTimestamp() }),
+      del: (id) => F.deleteDoc(ref(id)), mine,
+      clear: async () => { const ds = await mine(); for (let i = 0; i < ds.length; i += 400) { const b = F.writeBatch(fs); ds.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); } return ds.length; },
+      menus: async () => (await F.getDoc(menus)).data()?.m || {},
+      /* owner only, enforced by firestore.rules */
+      list: async (n) => (await F.getDocs(F.query(bank, F.orderBy("at", "desc"), F.limit(n)))).docs.map((d) => ({ id: d.id, ...d.data(), at: d.data().at?.toMillis?.() || 0 })),
+      mark: (id, st) => F.setDoc(F.doc(bank, id), { st }, { merge: true }), remove: (id) => F.deleteDoc(F.doc(bank, id)),
+      saveMenu: (key, v) => F.setDoc(menus, { m: { [key]: v } }, { merge: true }),
+    };
+  }
+
   function open(user) {
-    const sample = { json, chat, limits: async () => ({ images: { maxCount: 4 } }) };
-    window.__cloud({ db: { collection: (p) => wrapQ(sub(user.uid, p)) }, user: { id: async () => user.uid }, sample });
+    const bank = menuBank(user), sample = { json, chat, limits: async () => ({ images: { maxCount: 4 } }) };
+    window.__cloud({ db: { collection: (p) => wrapQ(sub(user.uid, p)) }, user: { id: async () => user.uid }, sample, bank });
     document.body.classList.remove("locked"); say("");
     $("acWho").textContent = user.email || user.displayName || "บัญชีของคุณ";
     $("acB").onclick = () => { $("acM").textContent = ""; $("acDel").textContent = "ลบบัญชีและข้อมูลทั้งหมด"; armed = false; $("ac").showModal(); };
@@ -146,7 +164,7 @@ async function main() {
     $("acEx").onclick = async () => {
       $("acM").textContent = "กำลังเตรียมไฟล์…";
       try {
-        const dump = {}; for (const k of kinds) dump[k] = (await all(k)).map((d) => ({ id: d.id, ...d.data() }));
+        const dump = {}; for (const k of kinds) dump[k] = (await all(k)).map((d) => ({ id: d.id, ...d.data() })); dump.bank = (await bank.mine().catch(() => [])).map((d) => ({ id: d.id, ...d.data() }));
         const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 1)], { type: "application/json" })); a.download = "calbuddy-data.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         $("acM").textContent = "ดาวน์โหลดแล้ว";
       } catch { $("acM").textContent = "ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง"; }
@@ -160,6 +178,7 @@ async function main() {
         await U.reauthenticateWithPopup(user, google());
         $("acM").textContent = "กำลังลบ…";
         for (const k of kinds) { const ds = await all(k); for (let i = 0; i < ds.length; i += 400) { const b = F.writeBatch(fs); ds.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); } }
+        await bank.clear();
         await F.deleteDoc(F.doc(fs, "users", user.uid));
         try { localStorage.removeItem("ob-seen"); } catch {}
         await U.deleteUser(user);

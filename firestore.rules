@@ -16,6 +16,29 @@ service cloud.firestore {
         && kind in ['main', 'weights', 'workouts', 'usage']
         && request.resource.data.size() <= 20;
     }
+    // Menu bank: what the AI guessed and what the person kept, sent only by people who opted in.
+    // Each person can reach only their own entries; the site owner can review all of them.
+    function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'weeraphat.kongkul@gmail.com' && request.auth.token.email_verified == true; }
+    match /bank/{id} {
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid);
+      allow create, update: if signedIn()
+        && id.matches(request.auth.uid + '_.+')
+        && (resource == null || resource.data.by == request.auth.uid)
+        && request.resource.data.keys().hasOnly(['by', 'at', 'ai', 'fin', 'edited', 'img'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.ai is list && request.resource.data.ai.size() <= 15
+        && request.resource.data.fin is list && request.resource.data.fin.size() <= 15
+        && request.resource.data.edited is bool
+        && request.resource.data.img is string && request.resource.data.img.size() <= 60000;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']);
+    }
+    // Menus the owner has checked: no names, no photos, readable by everyone signed in.
+    match /menus/{id} {
+      allow get: if signedIn();
+      allow create, update: if isAdmin();
+    }
     // Anything not listed above is denied.
   }
 }
