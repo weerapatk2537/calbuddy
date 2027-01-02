@@ -18,7 +18,7 @@ async function main() {
   const [A, U, F, C] = await Promise.all(["app", "auth", "firestore", "app-check"].map((m) => import(`${V}firebase-${m}.js`)));
   if (["localhost", "127.0.0.1"].includes(location.hostname)) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
   const app = A.initializeApp(firebaseConfig);
-  C.initializeAppCheck(app, { provider: new C.ReCaptchaEnterpriseProvider(recaptchaEnterpriseKey), isTokenAutoRefreshEnabled: true });
+  const check = C.initializeAppCheck(app, { provider: new C.ReCaptchaEnterpriseProvider(recaptchaEnterpriseKey), isTokenAutoRefreshEnabled: true });
   const auth = U.getAuth(app);
   auth.languageCode = "th";
   const fs = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
@@ -74,30 +74,49 @@ async function main() {
   const shape = (first) => {
     const { Schema: S } = M;
     if (!first) return S.array({ items: S.integer() });
-    const part = S.object({ properties: { n: S.string(), en: S.string(), ja: S.string(), g: S.number(), v: S.array({ items: S.number() }), label: S.boolean() }, optionalProperties: ["label"] });
+    const part = S.object({ properties: { n: S.string(), en: S.string(), ja: S.string(), g: S.number(), v: S.array({ items: S.number() }), label: S.boolean() }, optionalProperties: ["ja", "label"] });
     return S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), parts: S.array({ items: part }) } }) }), note: S.string(), q: S.string(), wiki: S.integer(), img: S.string() }, optionalProperties: ["q", "wiki", "img"] });
   };
   const b64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
   const err = (code) => ({ code, message: code });
+  const loadAI = async () => { if (!ai) { M ||= await import(`${V}firebase-ai.js`); ai ||= M.getAI(app, { backend: new M.GoogleAIBackend() }); } };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  /* Today's count is read once and then kept here, so a photo does not wait for the database. */
+  let used = null;
+  const usage = () => { const day = today(); if (used?.day !== day) { const u = used = { day, ref: F.doc(fs, "users", current, "usage", day), n: 0 }; u.ok = F.getDoc(u.ref).then((s) => { u.n = s.data()?.n || 0; return u; }); u.ok.catch(() => { if (used === u) used = null; }); } return used.ok; };
+  const warm = () => { if (!blockedRegion) Promise.allSettled([loadAI(), usage(), C.getToken?.(check)]); };
+  /* One answer from one model. If nothing has arrived after `again` ms, the same question is asked once more and the first full answer wins. */
+  const ask = (model, parts, first, o) => new Promise((ok, no) => {
+    const acs = []; let live = 0, lead = null, over = false;
+    const stop = () => { over = true; clearTimeout(t1); clearTimeout(t2); o.signal?.removeEventListener("abort", quit); acs.forEach((a) => a.abort()); };
+    const quit = () => { stop(); no(err("cancelled")); };
+    const go = async () => {
+      const ac = new AbortController(); acs.push(ac); live++;
+      try {
+        const gen = M.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", responseSchema: shape(first) } });
+        const r = await gen.generateContentStream(parts, { signal: ac.signal });
+        let text = "";
+        for await (const c of r.stream) { if (over) return; clearTimeout(t1); lead ||= ac; text += c.text(); if (lead === ac) o.onText?.({ text }); }
+        let v; try { v = JSON.parse(text); } catch { throw err("invalid_json"); }
+        if (!over) { stop(); ok(v); }
+      } catch (e) { live--; if (lead === ac) lead = null; if (!over && !live) { stop(); no(e); } }
+    };
+    const t1 = first ? setTimeout(go, 6000) : 0, t2 = setTimeout(() => { stop(); no(err("upstream_error")); }, first ? 45000 : 15000);
+    if (o.signal?.aborted) return quit();
+    o.signal?.addEventListener("abort", quit); go();
+  });
   async function json(prompt, o = {}) {
     if (blockedRegion) throw err("region");
-    const uid = current, d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const first = !prompt.startsWith("จับคู่"), use = F.doc(fs, "users", uid, "usage", day);
-    if (first) { const u = await F.getDoc(use); if ((u.data()?.n || 0) >= aiPerDay) throw err("daily_cap"); await F.setDoc(use, { n: F.increment(1) }, { merge: true }); }
-    if (!ai) { M = await import(`${V}firebase-ai.js`); ai = M.getAI(app, { backend: new M.GoogleAIBackend() }); }
-    const parts = [{ text: prompt }];
-    for (const b of o.images || []) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(b) } });
+    const first = !prompt.startsWith("จับคู่");
+    const [u, , ...imgs] = await Promise.all([first ? usage() : null, loadAI(), ...(o.images || []).map(b64)]);
+    if (o.signal?.aborted) throw err("cancelled");
+    if (first) { if (u.n >= aiPerDay) throw err("daily_cap"); u.n++; F.setDoc(u.ref, { n: F.increment(1) }, { merge: true }).catch((e) => console.warn("usage", e)); }
+    const parts = [{ text: prompt }, ...imgs.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } }))];
     let last;
     /* Each model has its own free quota, so the next one takes over when one is full or fails. */
     for (const model of aiModels) {
-      try {
-        const gen = M.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", responseSchema: shape(first) } });
-        const r = await gen.generateContentStream(parts, { signal: o.signal });
-        let text = "";
-        for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.({ text }); }
-        try { return JSON.parse(text); } catch { throw err("invalid_json"); }
-      } catch (e) {
-        if (o.signal?.aborted) throw err("cancelled");
+      try { return await ask(model, parts, first, o); } catch (e) {
+        if (o.signal?.aborted || e?.code === "cancelled") throw err("cancelled");
         console.warn(model, e);
         const m = String(e?.message);
         last = e?.code === "invalid_json" ? e : err(/429|quota|RESOURCE_EXHAUSTED/i.test(m) ? "rate_limited" : /app.?check|401|403/i.test(m) ? "not_granted" : "upstream_error");
@@ -112,7 +131,7 @@ async function main() {
     const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, use = F.doc(fs, "users", current, "usage", day);
     const u = await F.getDoc(use); if ((u.data()?.c || 0) >= coachPerDay) throw err("chat_cap");
     await F.setDoc(use, { c: F.increment(1) }, { merge: true });
-    if (!ai) { M = await import(`${V}firebase-ai.js`); ai = M.getAI(app, { backend: new M.GoogleAIBackend() }); }
+    await loadAI();
     const contents = messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
     while (contents.length && contents[0].role !== "user") contents.shift();
     let last;
@@ -153,7 +172,7 @@ async function main() {
   }
 
   function open(user) {
-    const bank = menuBank(user), sample = { json, chat, limits: async () => ({ images: { maxCount: 4 } }) };
+    const bank = menuBank(user), sample = { json, chat, warm, limits: async () => ({ images: { maxCount: 4 } }) };
     window.__cloud({ db: { collection: (p) => wrapQ(sub(user.uid, p)) }, user: { id: async () => user.uid }, sample, bank });
     document.body.classList.remove("locked"); say("");
     $("acWho").textContent = user.email || user.displayName || "บัญชีของคุณ";
