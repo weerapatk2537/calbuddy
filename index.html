@@ -119,9 +119,9 @@ button.main,label.main{background:var(--red);color:var(--onred);font-weight:600}
 <div id="wt" class="pan"><div class="bar"><h2 style="font-size:20px">น้ำหนัก</h2><button id="wHist">แก้ไขรายการ</button></div><button id="wBtn" style="width:100%">ชั่งน้ำหนัก</button><p id="wSay"></p><svg id="wCh" role="img" aria-label="กราฟน้ำหนักจริงเทียบกับแผน"></svg><button id="wRe" hidden>คำนวณเป้าหมายใหม่จากน้ำหนักล่าสุด</button></div>
 <p class="foot">ตัวเลขเป็นค่าประมาณจากภาพ อาจคลาดเคลื่อนได้มาก โดยเฉพาะน้ำมัน น้ำตาล และโซเดียมที่มองไม่เห็น หากต้องคุมอาหารเพราะโรคประจำตัว หรือแพ้อาหาร อย่าใช้แทนคำแนะนำของแพทย์หรือนักกำหนดอาหาร<br><button id="srcB" style="margin-top:10px;color:var(--ink)">ดูแหล่งข้อมูลโภชนาการ</button></p></section>
 <section id="exV" class="wrap" hidden>
- <section id="xa" aria-label="โมจิวันนี้">
+ <section id="xa" aria-label="โมจิ">
   <div id="xaC"><canvas id="xaG" tabindex="0" role="img"></canvas><p id="xaW">กำลังปลุกโมจิ…</p><p id="xaS" role="status" hidden></p><img id="xaF" src="mochi/run.webp" alt="" hidden></div>
-  <div id="xaT"><b id="xaN"></b><span id="xaB"></span></div><div class="avm" id="xaM" role="group" aria-label="กิจกรรมวันนี้" hidden></div></section>
+  <div id="xaT"><b id="xaN"></b><span id="xaB"></span></div><div class="avm" id="xaM" role="group" aria-label="กิจกรรม" hidden></div></section>
  <div class="seg" id="per"><button data-p="day">วัน</button><button data-p="week">สัปดาห์</button><button data-p="month">เดือน</button><button data-p="year">ปี</button></div>
  <div class="pan"><div class="bar"><button id="xPrev">ก่อนหน้า</button><h2 id="xT"></h2><button id="xNext">ถัดไป</button></div>
   <div class="kp" id="kp"></div><p id="xCmp"></p></div>
@@ -206,7 +206,7 @@ label.main{display:grid;place-items:center;min-height:52px;border-radius:12px;fo
 <dialog id="ad" aria-labelledby="adT"><div class="bar"><h2 id="adT">โมจิของฉัน</h2><button id="adX">ปิด</button></div><p id="adL"></p><div id="adI"></div>
  <h3>ได้ XP จากอะไร</h3><p>ทำภารกิจประจำวันได้ข้อละ 10 XP ครบทั้งสี่ข้อได้เพิ่มอีก 10 XP ไม่มีการให้ XP จากการกินน้อยหรือน้ำหนักลด</p>
  <details><summary>หุ่นของโมจิคำนวณอย่างไร</summary><p>ร่างมาจาก BMI ของน้ำหนักล่าสุดกับส่วนสูง ตามเกณฑ์คนเอเชีย ความกลมภายในร่างเดียวกันปรับเล็กน้อยตามอายุ</p><ul><li>ผอมมาก ต่ำกว่า 17</li><li>ผอม 17 ถึง 18.4</li><li>สมส่วน 18.5 ถึง 22.9</li><li>หุ่นดี 18.5 ถึง 24.9 และออกกำลังกายอย่างน้อย 300 นาทีใน 14 วันล่าสุด</li><li>ท้วม 23 ถึง 29.9</li><li>อ้วนมาก ตั้งแต่ 30</li></ul><p>BMI แยกกล้ามเนื้อกับไขมันไม่ได้ โมจิจึงเป็นเพียงภาพประกอบ ไม่ใช่ผลประเมินสุขภาพ</p></details>
- <details><summary>ท่าในหน้าออกกำลังกายมาจากอะไร</summary><p>ถ้าวันนี้มีกิจกรรม โมจิทำท่าตามกิจกรรมนั้น ถ้ายังไม่มี ท่าจะดูจากแคลอรีที่บันทึกเทียบกับเป้าหมาย: ต่ำกว่า 70% พร้อมขยับ, 70 ถึง 100% เริ่มง่วง, เกินเป้าหมายจะหลับ</p></details>
+ <details><summary>ท่าในหน้าออกกำลังกายมาจากอะไร</summary><p>โมจิตามวันที่คุณเลือกดู และใช้หุ่นตามน้ำหนักของวันนั้น ถ้ามีกิจกรรม โมจิทำท่าตามกิจกรรมนั้น ถ้ายังไม่มี ท่าจะดูจากแคลอรีที่บันทึกเทียบกับเป้าหมาย: ต่ำกว่า 70% พร้อมขยับ, 70 ถึง 100% เริ่มง่วง, เกินเป้าหมายจะหลับ วันที่ไม่มีบันทึกเลยจะขึ้นเครื่องหมายคำถาม</p></details>
  <button id="adH" style="margin-top:14px">ซ่อนโมจิจากหน้าแรก</button></dialog>
 <dialog id="zd" aria-labelledby="zT"><img id="zI" alt=""><h2 id="zT"></h2><p id="zS"></p><p id="zC"></p><div class="acts"><button class="main" id="zA">เพิ่มรายการนี้</button><button id="zE">เปลี่ยนรูป</button><button id="zX">ปิด</button></div></dialog>
 <dialog id="pk" aria-labelledby="pkT"><div class="bar"><h2 id="pkT">เลือกรูป</h2><button id="pkX">ปิด</button></div><label class="main" id="pkL"><span>ใช้รูปของฉันเอง</span><input type="file" id="pkF" accept="image/*"></label><form id="pkS" novalidate><label for="pkQ" style="margin-top:12px">หรือค้นรูปที่อนุญาตให้ใช้ฟรี</label><div class="hr"><input id="pkQ" type="search" enterkeyhint="search" maxlength="80"><button class="main">ค้นหา</button></div></form><p id="pkM" role="status"></p><div id="pkG"></div><p class="src">รูปจาก Wikimedia Commons และ Flickr พิมพ์ชื่อภาษาอังกฤษมักเจอมากกว่า <a id="pkA" target="_blank" rel="noopener">เปิดดูใน Google</a></p></dialog>
@@ -556,17 +556,20 @@ const GEAR=[['bow','โบว์แดง',2],['medal','เหรียญรา
 const need=l=>25*l*(l-1),lvOf=x=>{let l=1;while(need(l+1)<=x)l++;return l};/* 50, 150, 300, 500, 750, 1050 */
 /* six looks, in the order avatar.js knows them; fat 0..1 is the place inside one look */
 const LOOK=['ผอมมาก','ผอม','หุ่นดี','สมส่วน','ท้วม','อ้วนมาก'],LR=[[13,17],[17,18.5],[18.5,25],[18.5,23],[23,30],[30,42]];
-const mins14=()=>{const f=add(today(),-13);return xs.filter(x=>x.day>=f&&x.day<=today()).reduce((a,x)=>a+(x.min||0),0)};
-const look=kg=>{if(!prof||!kg)return{form:3,fat:.5};if(prof.cond)return{form:1,fat:.5};const b=r1(bmi(kg,prof.h)),f=b<17?0:b<18.5?1:b<25&&mins14()>=300?2:b<23?3:b<30?4:5,[x,y]=LR[f];return{form:f,fat:Math.min(1,Math.max(0,(b+Math.min(2,Math.max(0,.19*(prof.age-30)))-x)/(y-x)))}};
+const mins14=(d=today())=>{const f=add(d,-13);return xs.filter(x=>x.day>=f&&x.day<=d).reduce((a,x)=>a+(x.min||0),0)};
+const look=(kg,d)=>{if(!prof||!kg)return{form:3,fat:.5};if(prof.cond)return{form:1,fat:.5};const b=r1(bmi(kg,prof.h)),f=b<17?0:b<18.5?1:b<25&&mins14(d)>=300?2:b<23?3:b<30?4:5,[x,y]=LR[f];return{form:f,fat:Math.min(1,Math.max(0,(b+Math.min(2,Math.max(0,.19*(prof.age-30)))-x)/(y-x)))}};
 const QI={food:'<path d="M5 3v7a2.500 2.500 0 0 0 5 0V3M7.500 3v18M17 3c-2.500 1-3.500 4-3.500 7H17zM17 3v18"/>',water:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',move:'<path d="M3 9.500v5M6 7v10M18 7v10M21 9.500v5M6 12h12"/>',prot:'<path d="M12 3c4 0 6.500 6 6.500 10.500a6.500 6.500 0 0 1-13 0C5.500 9 8 3 12 3z"/><path d="M9 13a3 3 0 0 0 3 3"/>'};
 const tdOk=()=>({food:loaded&&wk===mon(today()),water:watOk&&watD===today(),move:xReady});
 let qKeep={};
-function quests(){const T=today(),ok=tdOk();if(qKeep.d!==T)qKeep={d:T};
+function quests(D=today()){const T=today(),ok=tdOk();if(qKeep.d!==T)qKeep={d:T};
  if(ok.food){const ms=meals.filter(m=>m.day===T);qKeep.food=new Set(ms.map(m=>m.meal)).size;const k=tot(ms.flatMap(m=>m.items));qKeep.prot=k.p;qKeep.kcal=k.kcal}if(ok.water){qKeep.water=watSum()}if(ok.move)qKeep.move=xs.filter(x=>x.day===T).reduce((a,x)=>a+(x.min||0),0);
- const q=qKeep,g=watGoal();return[['food','บันทึกอาหาร',`${Math.min(3,q.food||0)}/3 มื้อ`,(q.food||0)>=3],['water','ดื่มน้ำ',q.water==null?'–':`${fmt((q.water||0)/1000,1)}/${fmt(g/1000,1)} ล.`,q.water>=g],['move','ขยับตัว',q.move?`${fmt(q.move)} นาที`:'ยังไม่มี',q.move>0],['prot','โปรตีน',`${fmt(q.prot||0)}/${fmt(goal.p)} ก.`,(q.prot||0)>=goal.p*.9]]}
+ let q=qKeep;const g=watGoal();
+ if(D!==T){const ms=meals.filter(m=>m.day===D);q={food:new Set(ms.map(m=>m.meal)).size,prot:tot(ms.flatMap(m=>m.items)).p,water:watOk&&watD===D?watSum():null,move:xs.filter(x=>x.day===D).reduce((a,x)=>a+(x.min||0),0)}}
+ return[['food','บันทึกอาหาร',`${Math.min(3,q.food||0)}/3 มื้อ`,(q.food||0)>=3],['water','ดื่มน้ำ',q.water==null?'–':`${fmt((q.water||0)/1000,1)}/${fmt(g/1000,1)} ล.`,q.water>=g],['move','ขยับตัว',q.move?`${fmt(q.move)} นาที`:'ยังไม่มี',q.move>0],['prot','โปรตีน',`${fmt(q.prot||0)}/${fmt(goal.p)} ก.`,(q.prot||0)>=goal.p*.9]]}
 function say(t,ms=3800){const e=$('avS');clearTimeout(avT);e.hidden=true;void e.offsetWidth;e.textContent=t;e.hidden=false;avT=setTimeout(()=>e.hidden=true,ms)}
 const saveG=()=>col?.doc('game').set(gm).catch(()=>{});
 function quip(){const q=quests(),h=new Date().getHours(),a=[];const l=latest();
+ if(S.day!==today())return`กำลังดูวันที่ ${th(S.day,{day:'numeric',month:'long'})}`;
  if(avMode==='goal')return'นี่คือหุ่นตอนถึงเป้าหมาย ค่อย ๆ ไปด้วยกันนะ';
  if(!prof)return'ใส่น้ำหนักกับส่วนสูง แล้วผมจะหุ่นเหมือนคุณ';
  if(q.every(x=>x[3]))return'ภารกิจวันนี้ครบแล้ว เก่งมาก';
@@ -582,35 +585,45 @@ function drawAv(){const sec=$('av');if(!sec)return;sec.hidden=!gmOk||gm.hide;$('
  if(fresh.length){const was=lvOf(gm.xp);let xp=gm.xp+fresh.length*10;const got=[...gm.got,...fresh.map(x=>x[0])];if(got.length===4&&gm.got.length<4)xp+=10;const st=gm.last===T?gm.streak:dayGap(gm.last,T)===1?gm.streak+1:1;gm={...gm,xp,got,streak:st,last:T};saveG();const now=lvOf(xp);
   setTimeout(()=>{av?.party();av?.play(now>was?'dance':'jump');const g=GEAR.find(x=>x[2]===now);say(now>was?`ขึ้นเป็นเลเวล ${now}${g?' ได้'+g[1]+'แล้ว':''}`:got.length===4?'ครบทุกภารกิจวันนี้ ได้โบนัส 10 XP':`สำเร็จ: ${fresh.map(x=>x[1]).join(', ')} +${fresh.length*10} XP`,5000)},500)}
  const l=lvOf(gm.xp),a=need(l),b=need(l+1);$('avLv').textContent='Lv.'+l;$('avX').style.width=(gm.xp-a)/(b-a)*100+'%';$('avXt').textContent=`${gm.xp-a}/${b-a} XP`+(gm.streak>1&&dayGap(gm.last,T)<=1?` ต่อเนื่อง ${gm.streak} วัน`:'');
- const kg=kgAt(),hasG=prof&&!prof.cond&&prof.goal!=='keep'&&prof.target&&kg&&Math.abs(prof.target-kg)>=.5;$('avM').hidden=!hasG;if(!hasG)avMode='now';document.querySelectorAll('#avM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===avMode));
- const w=avMode==='goal'?prof.target:kg,s=look(w);$('avNm').textContent=prof&&!prof.cond?LOOK[s.form]:'โมจิ';$('avB').textContent=!prof?'แตะเพื่อใส่ข้อมูล':prof.cond?`${fmt(w,1)} กก.`:`${fmt(w,1)} กก. BMI ${fmt(bmi(w,prof.h),1)}`;
- $('avQ').innerHTML=q.map(([k,n,v,d])=>`<button data-q="${k}" class="${d?'ok':''}" aria-label="${n} ${v}${d?' สำเร็จ':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?'<path d="M4 12.500l5.500 5.500L20 7"/>':QI[k]}</svg>${n}<small>${v}</small></button>`).join('');
+ const D=S.day,past=D!==T,kg=past?kgDay(D):kgAt(),hasG=!past&&prof&&!prof.cond&&prof.goal!=='keep'&&prof.target&&kg&&Math.abs(prof.target-kg)>=.5;$('avM').hidden=!hasG;if(!hasG)avMode='now';document.querySelectorAll('#avM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===avMode));
+ const w=avMode==='goal'?prof.target:kg,s=look(w,past?D:T),dq=past?quests(D):q,dl=past?th(D,{day:'numeric',month:'short'})+' ':'';$('avNm').textContent=prof&&!prof.cond?LOOK[s.form]:'โมจิ';$('avB').textContent=!prof?'แตะเพื่อใส่ข้อมูล':prof.cond?`${dl}${fmt(w,1)} กก.`:`${dl}${fmt(w,1)} กก. BMI ${fmt(bmi(w,prof.h),1)}`;
+ $('avQ').innerHTML=dq.map(([k,n,v,d])=>`<button data-q="${k}" class="${d?'ok':''}" aria-label="${n} ${v}${d?' สำเร็จ':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?'<path d="M4 12.500l5.500 5.500L20 7"/>':QI[k]}</svg>${n}<small>${v}</small></button>`).join('');
  if(av){const wear=gm.wear.filter(x=>GEAR.some(g=>g[0]===x&&g[2]<=l));
   /* a new weigh-in: start from the last shape seen, then grow into the new one */
-  if(prof&&kg&&wOk&&avMode==='now'&&Math.abs((gm.kg||kg)-kg)>=.1){const old=gm.kg;gm.kg=kg;saveG();av.set({...look(old),now:true});setTimeout(()=>{av.set(look(kg));av.play('grow');say('หุ่นอัปเดตตามน้ำหนักล่าสุดแล้ว')},700)}
-  else{if(prof&&kg&&!gm.kg&&wOk){gm.kg=kg;saveG()}av.set(s)}
-  av.set({acc:wear,part:q.filter(x=>x[3]).length/4})}
+  if(!past&&prof&&kg&&wOk&&avMode==='now'&&Math.abs((gm.kg||kg)-kg)>=.1){const old=gm.kg;gm.kg=kg;saveG();av.set({...look(old),now:true});setTimeout(()=>{av.set(look(kg));av.play('grow');say('หุ่นอัปเดตตามน้ำหนักล่าสุดแล้ว')},700)}
+  else{if(!past&&prof&&kg&&!gm.kg&&wOk){gm.kg=kg;saveG()}av.set(s)}
+  av.set({acc:wear,part:dq.filter(x=>x[3]).length/4})}
  avVis()}
 /* measured here, not only by the observer: some browsers report late when the page is not repainting */
 const avIn=()=>{const r=$('av').getBoundingClientRect();return r.height>0&&r.bottom>60&&r.top<innerHeight-60};
 function avVis(){avSee=avIn();const v=S.tab==='food'&&gmOk&&!gm.hide&&avSee&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('locked');
- if(v&&!avP){avP=import('./avatar.js?v=6').then(m=>{av=m.createAvatar($('avG'),{onTap:tapAv,onReady:()=>{$('avW').hidden=true}});av.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,...look(gm.kg||kgAt()),now:true});drawAv();av.frame({});setTimeout(()=>{if($('avS').hidden)say(quip());av.play('wave')},900)}).catch(e=>{console.warn('avatar',e);$('avG').hidden=$('avW').hidden=true;$('avF').hidden=false})}
+ if(v&&!avP){avP=import('./avatar.js?v=7').then(m=>{av=m.createAvatar($('avG'),{onTap:tapAv,onReady:()=>{$('avW').hidden=true}});av.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,...look(gm.kg||kgAt()),now:true});drawAv();av.frame({});setTimeout(()=>{if($('avS').hidden)say(quip());av.play('wave')},900)}).catch(e=>{console.warn('avatar',e);$('avG').hidden=$('avW').hidden=true;$('avF').hidden=false})}
  av?.show(v);xaVis()}
-/* Mochi on the workout page: today's activity decides the pose, the home look decides the body.
-   No workout yet: awake below 70% of the food goal, drowsy up to 100%, asleep above it (deeper the more was eaten) */
-let xa=null,xaP=null,xaT,xaK='',xaL='';
-const WARM=['เหงื่อออกแล้วสดชื่น','วันนี้เราทำได้ดีมาก','ขยับแบบนี้แหละ กล้ามผมแน่นขึ้นเลย','พักแล้วอย่าลืมจิบน้ำนะ'],SAY={ready:['วันนี้ไปขยับตัวกันไหม','เดินเล่นสัก 10 นาทีก็นับนะ','ผมพร้อมแล้ว รอคุณอยู่'],doze:['หาว… อิ่มแล้วเริ่มง่วง','ไปเดินย่อยกันหน่อยไหม','ตาจะปิดแล้ว ชวนผมขยับที'],sleep:['คร่อก… อิ่มมาก ขอนอนก่อนนะ','บันทึกกิจกรรมสักอย่าง แล้วผมจะตื่น','ฟี้… เดินเล่นสัก 10 นาทีไหม']};
-function xaNow(){const T=today();quests();const a={};for(const x of xs)if(x.day===T){const o=a[x.type+(x.type==='other'?x.name:'')]??={t:x.type,n:nameOf(x),min:0,kcal:0};o.min+=x.min||0;o.kcal+=x.kcal||0}
- const L=Object.entries(a).sort((x,y)=>y[1].min-x[1].min||y[1].kcal-x[1].kcal);if(L.length){const[k,o]=L.find(x=>x[0]===S.xa)||L[0];return{act:o.t,full:0,k,L,n:o.n,b:[o.min?dur(o.min):'',o.kcal?fmt(o.kcal)+' kcal':''].filter(Boolean).join(' ใช้ไป ')||'บันทึกแล้ว'}}
- const e=qKeep.kcal,r=e==null?0:e/goal.kcal,act=r<.7?'ready':r<=1?'doze':'sleep';return{act,full:act==='sleep'?Math.min(1,(r-1)/.6):0,L,n:{ready:'พร้อมขยับ',doze:'เริ่มง่วง',sleep:r>1.3?'หลับสนิท':'หลับอยู่'}[act],b:e?`กิน ${fmt(e)} จาก ${fmt(goal.kcal)} kcal ยังไม่ได้ขยับ`:'วันนี้ยังไม่มีกิจกรรม'}}
-function xaSay(ms=3800){const s=xaNow(),a=(s.L.length?WARM:SAY[s.act]).filter(x=>x!==xaL),e=$('xaS');xaL=a[Math.floor(Math.random()*a.length)];clearTimeout(xaT);e.hidden=true;void e.offsetWidth;e.textContent=xaL;e.hidden=false;xaT=setTimeout(()=>e.hidden=true,ms)}
+/* Mochi on the workout page follows the day or period being viewed: activities decide the pose, the weight of that
+   day decides the body. A period that includes today shows today.
+   No workout: awake below 70% of the food goal, drowsy up to 100%, asleep above it (deeper the more was eaten) */
+let xa=null,xaP=null,xaTm,xaK='',xaL='',xaQ={k:''},xaU;
+const WARM=['เหงื่อออกแล้วสดชื่น','วันนี้เราทำได้ดีมาก','ขยับแบบนี้แหละ กล้ามผมแน่นขึ้นเลย','พักแล้วอย่าลืมจิบน้ำนะ'],SAY={ready:['วันนี้ไปขยับตัวกันไหม','เดินเล่นสัก 10 นาทีก็นับนะ','ผมพร้อมแล้ว รอคุณอยู่'],doze:['หาว… อิ่มแล้วเริ่มง่วง','ไปเดินย่อยกันหน่อยไหม','ตาจะปิดแล้ว ชวนผมขยับที'],sleep:['คร่อก… อิ่มมาก ขอนอนก่อนนะ','บันทึกกิจกรรมสักอย่าง แล้วผมจะตื่น','ฟี้… เดินเล่นสัก 10 นาทีไหม']},
+ PAST={warm:['ตอนนั้นเราขยับกันดีเลย','ผมจำท่านี้ได้'],none:['ไม่มีบันทึก ผมเลยไม่รู้ว่าทำอะไรไป','จำได้ก็เพิ่มย้อนหลังได้นะ'],ready:['ช่วงนั้นได้พักร่างกาย'],doze:['ตอนนั้นอิ่มแล้วง่วงเลย'],sleep:['ตอนนั้นอิ่มจนหลับไปเลย','ถ้าวันนั้นได้ขยับ เพิ่มย้อนหลังได้นะ']};
+function xaSpan(){const T=today(),[a,b]=range(S.per,S.xd);return a<=T&&T<=b?[T,T]:[a,b]}
+/* food of the viewed days; month and year are left out to save reads */
+function xaSub(a,b){const k=a+b;if(!col||xaQ.k===k)return;xaU?.();xaQ={k};if(days(a,b)>6){xaQ.skip=true;return}
+ xaU=col.where('day','>=',a).where('day','<=',b).onSnapshot(s=>{if(xaQ.k!==k)return;const d={};for(const x of s.docs){const v=x.data();d[v.day]=(d[v.day]||0)+tot((v.items||[]).map(clean)).kcal}const n=Object.keys(d).length;if(!s.metadata.fromCache||n){xaQ.ok=true;xaQ.n=n;xaQ.kcal=n?Object.values(d).reduce((x,y)=>x+y,0)/n:0;drawXa()}},()=>{if(xaQ.k===k){xaQ.err=true;drawXa()}})}
+function xaNow(){const T=today(),[A,B]=xaSpan(),now=A===T,one=A===B,a={},w=now?'วันนี้':one?th(A,{weekday:'short',day:'numeric',month:'short'}):{week:'ทั้งสัปดาห์',month:'ทั้งเดือน',year:'ทั้งปี'}[S.per],o0={A,B,now,one};
+ for(const x of inR(A,B)){const o=a[x.type+(x.type==='other'?x.name:'')]??={t:x.type,n:nameOf(x),min:0,kcal:0};o.min+=x.min||0;o.kcal+=x.kcal||0}
+ const L=Object.entries(a).sort((x,y)=>y[1].min-x[1].min||y[1].kcal-x[1].kcal);o0.L=L;if(L.length){const[k,o]=L.find(x=>x[0]===S.xa)||L[0];return{...o0,act:o.t,full:0,k,n:o.n,b:w+' '+([o.min?dur(o.min):'',o.kcal?fmt(o.kcal)+' kcal':''].filter(Boolean).join(' ใช้ไป ')||'บันทึกแล้ว')}}
+ const no=now?'ยังไม่มีกิจกรรม':'ไม่มีกิจกรรม';if(xaQ.k!==A+B||!(xaQ.ok||xaQ.skip||xaQ.err))return{...o0,wait:true,act:now?'ready':'none',full:0,n:'กำลังโหลด…',b:w};
+ if(xaQ.err)return{...o0,act:now?'ready':'none',full:0,n:now?'พร้อมขยับ':'ไม่มีกิจกรรม',b:w+' โหลดบันทึกอาหารไม่ได้'};if(xaQ.skip)return{...o0,act:'none',full:0,n:'ไม่มีกิจกรรม',b:w+' ไม่ได้บันทึกกิจกรรม'};
+ const e=xaQ.kcal,r=e/goal.kcal;if(!e)return{...o0,act:now?'ready':'none',full:0,n:now?'พร้อมขยับ':'ไม่มีบันทึก',b:now?'วันนี้ยังไม่มีกิจกรรม':w+' ไม่ได้บันทึกอาหารหรือกิจกรรม'};
+ const act=r<.7?'ready':r<=1?'doze':'sleep';return{...o0,act,full:act==='sleep'?Math.min(1,(r-1)/.6):0,n:{ready:now?'พร้อมขยับ':'วันพัก',doze:now?'เริ่มง่วง':'ง่วง',sleep:r>1.3?'หลับสนิท':now?'หลับอยู่':'หลับ'}[act],b:`${w} กิน${one?'':'เฉลี่ย'} ${fmt(e)} จาก ${fmt(goal.kcal)} kcal ${no}`}}
+function xaSay(ms=3800){const s=xaNow();if(s.wait)return;const P=s.now?(s.L.length?WARM:SAY[s.act]):s.L.length?PAST.warm:PAST[s.act],a=P.length>1?P.filter(x=>x!==xaL):P,e=$('xaS');xaL=a[Math.floor(Math.random()*a.length)];clearTimeout(xaTm);e.hidden=true;void e.offsetWidth;e.textContent=xaL;e.hidden=false;xaTm=setTimeout(()=>e.hidden=true,ms)}
 function drawXa(){const c=$('xa');if(S.tab!=='ex'){xaVis();return}c.hidden=!gmOk||gm.hide||!xReady;if(c.hidden){xaVis();return}
- const s=xaNow();$('xaN').textContent=s.n;$('xaB').textContent=s.b;$('xaG').setAttribute('aria-label',`โมจิ 3 มิติ: ${s.n} ปัดซ้ายขวาเพื่อหมุน แตะเพื่อเล่น`);
+ xaSub(...xaSpan());const s=xaNow();$('xaN').textContent=s.n;$('xaB').textContent=s.b;$('xaG').setAttribute('aria-label',`โมจิ 3 มิติ: ${s.n} ปัดซ้ายขวาเพื่อหมุน แตะเพื่อเล่น`);
  $('xaM').hidden=s.L.length<2;$('xaM').innerHTML=s.L.length<2?'':s.L.slice(0,6).map(([k,o])=>`<button data-k="${esc(k)}" aria-pressed="${k===s.k}">${esc(o.n)}</button>`).join('');
- if(xa){xa.set({...look(kgAt()),act:s.act,full:s.full,acc:gm.wear.filter(x=>GEAR.some(g=>g[0]===x&&g[2]<=lvOf(gm.xp))),part:Math.min(1,xs.filter(x=>x.day===today()).reduce((a,x)=>a+(x.min||0),0)/60)});const k=s.act+s.k;if(xaK&&xaK!==k)setTimeout(()=>xaSay(),1400);xaK=k}
+ if(xa&&!s.wait){xa.set({...look(kgDay(s.B),s.B),act:s.act,full:s.full,acc:gm.wear.filter(x=>GEAR.some(g=>g[0]===x&&g[2]<=lvOf(gm.xp))),part:Math.min(1,inR(s.A,s.B).reduce((a,x)=>a+(x.min||0),0)/60/(days(s.A,s.B)+1))});const k=s.act+s.k+s.A+s.B;if(xaK&&xaK!==k)setTimeout(()=>xaSay(),1400);xaK=k}
  xaVis()}
 function xaVis(){const c=$('xa'),r=c.getBoundingClientRect(),v=S.tab==='ex'&&!c.hidden&&r.height>0&&r.bottom>60&&r.top<innerHeight-60&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('locked');
- if(v&&!xaP){const s=xaNow();xaP=import('./avatar.js?v=6').then(m=>{xa=m.createAvatar($('xaG'),{onTap:()=>{xa.play('jump');xaSay()},onReady:()=>{$('xaW').hidden=true}});xa.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,...look(kgAt()),act:s.act,full:s.full,now:true});drawXa();xa.frame({});setTimeout(()=>xaSay(),900)}).catch(e=>{console.warn('avatar',e);$('xaG').hidden=$('xaW').hidden=true;$('xaF').hidden=false})}
+ if(v&&!xaP&&!xaNow().wait){const s=xaNow();xaP=import('./avatar.js?v=7').then(m=>{xa=m.createAvatar($('xaG'),{onTap:()=>{xa.play('jump');xaSay()},onReady:()=>{$('xaW').hidden=true}});xa.set({still:matchMedia('(prefers-reduced-motion:reduce)').matches,...look(kgDay(s.B),s.B),act:s.act,full:s.full,now:true});drawXa();xa.frame({});setTimeout(()=>xaSay(),900)}).catch(e=>{console.warn('avatar',e);$('xaG').hidden=$('xaW').hidden=true;$('xaF').hidden=false})}
  xa?.show(v)}
 $('xaM').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k!=null){S.xa=k;drawXa()}};
 new IntersectionObserver(()=>xaVis(),{threshold:.15}).observe($('xa'));
@@ -868,7 +881,7 @@ let xcol,xs=[],xReady=false,xctl,xh=[];
 S.tab='food';S.per='week';S.xd=today();S.xm='kcal';S.xf=null;
 const opt=(v,a,b)=>{const n=parseFloat(v);return n>=a&&n<=b?n:null};
 const cleanX=x=>({day:/^\d{4}-\d\d-\d\d$/.test(x?.day)&&!isNaN(dt(x.day))?x.day:today(),time:/^\d\d:\d\d$/.test(x?.time)?x.time:'',type:wtOf(x?.type)[0],name:String(x?.name||'').slice(0,60),min:opt(x?.min,1,1440),kcal:opt(x?.kcal,1,9999),est:!!x?.est,gross:!!x?.gross,hr:opt(x?.hr,35,230),max:opt(x?.max,35,240),km:opt(x?.km,.01,999)});
-const kgAt=()=>latest()?.kg??prof?.w??null;
+const kgAt=()=>latest()?.kg??prof?.w??null,kgDay=d=>(ws.filter(x=>x.date<=d).pop()||ws[0])?.kg??prof?.w??null;
 /* no watch value: heart-rate equation (Keytel 2005) for steady cardio, otherwise MET x kg x hours */
 function estK(x){const kg=kgAt();if(!kg||!x.min)return null;
  if(prof&&x.hr>=90&&!['gym','yoga','pilates','golf'].includes(x.type)){const m=prof.sex==='m',k=(m?-55.0969+.6309*x.hr+.1988*kg+.2017*prof.age:-20.4022+.4472*x.hr-.1263*kg+.074*prof.age)/4.184;if(k>1)return Math.round(k*x.min)}
@@ -929,7 +942,7 @@ function chartX(p,a,b,pa,pz){
 }
 const hitX=e=>{const i=e.target.dataset?.b;if(i!=null)$('xR').textContent=xh[i]};$('xCh').addEventListener('click',hitX);$('xCh').addEventListener('pointerover',hitX);
 const roX=new ResizeObserver(()=>{if(S.tab==='ex'||S.tab==='def')drawX()});roX.observe(document.body);
-$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;S.tab=t;drawX();scrollTo(0,0);if(t==='food')drawW()};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(t==='ex'&&S.tab==='food'&&S.day<today()){S.per='day';S.xd=S.day}S.tab=t;drawX();scrollTo(0,0);if(t==='food')drawW()};
 $('per').onclick=e=>{const p=e.target.dataset.p;if(p){S.per=p;if(S.xd>today())S.xd=today();drawX()}};
 $('xPrev').onclick=()=>{S.xd=shift(S.per,S.xd,-1);drawX()};$('xNext').onclick=()=>{S.xd=shift(S.per,S.xd,1);if(S.xd>today()||range(S.per,S.xd)[1]>=today())S.xd=today();drawX()};
 $('xM').onchange=e=>{S.xm=e.target.value;drawX()};
