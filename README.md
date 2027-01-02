@@ -63,3 +63,6 @@
 
 ## Admin tab
 `admin.js` loads only for the owner (`contactEmail` in `config.js`, enforced by `isAdmin()` in `firestore.rules`). Added or corrected menus live in `menus/all` (`m.<key>`; a key equal to a `menu.json` menu replaces it), photos in `menus/ph-<id>`. Bump `admin.js?v=` in `index.html` when it changes. Photos sent by users are never published.
+
+## Mochi's outfits
+Ten outfits are defined in `FITS` in `src/avatar.src.js` (shape) and `FITS` in `index.html` (name, price). They are cut from the body surface, so they fit all six shapes and every pose. Thumbnails are in `fit/`. Owned and worn outfits are stored in `users/<uid>/main/closet`.
