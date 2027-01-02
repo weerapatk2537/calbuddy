@@ -49,3 +49,5 @@
 ## avatar.js
 
 หมาปอม 3 มิติ 6 ร่าง สร้างจาก `src/avatar.src.js` รวมกับ three.js 0.170.0 (MIT): `npx esbuild src/avatar.src.js --bundle --minify --format=esm --outfile=avatar.js` ร่างมาจาก BMI (ร่างหุ่นดีใช้เวลาออกกำลังกาย 14 วันด้วย) ภาพใน `mochi/` เรนเดอร์จากโมเดลเดียวกัน (`pose`) ใช้ในหน้าเริ่มต้นและเป็นภาพสำรอง ระดับและของแต่งตัวอยู่ใน `users/<uid>/main/game`
+
+หน้าออกกำลังกายใช้โมเดลเดียวกันกับ `set({act, full})`: `act` คือรหัสกิจกรรมใน `WT` หรือ `ready`, `doze`, `sleep`
