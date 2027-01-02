@@ -66,3 +66,6 @@
 
 ## Mochi's outfits
 Ten outfits are defined in `FITS` in `src/avatar.src.js` (shape) and `FITS` in `index.html` (name, price). They are cut from the body surface, so they fit all six shapes and every pose. Thumbnails are in `fit/`. Owned and worn outfits are stored in `users/<uid>/main/closet`.
+
+## Coat colours and other animals
+`users/<uid>/main/closet` holds `kind` (`pom`) and `coat`. Colours are `COATS` in `src/avatar.src.js` (fur) and in `index.html` (name, swatch). Still pictures per colour are in `mochi/<coat>/` and `fit/<coat>/`; white is the folder root.
