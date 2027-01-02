@@ -85,23 +85,22 @@ async function main() {
   let used = null;
   const usage = () => { const day = today(); if (used?.day !== day) { const u = used = { day, ref: F.doc(fs, "users", current, "usage", day), n: 0 }; u.ok = F.getDoc(u.ref).then((s) => { u.n = s.data()?.n || 0; return u; }); u.ok.catch(() => { if (used === u) used = null; }); } return used.ok; };
   const warm = () => { if (!blockedRegion) Promise.allSettled([loadAI(), usage(), C.getToken?.(check)]); };
-  /* One answer from one model. If nothing has arrived after `again` ms, the same question is asked once more and the first full answer wins. */
-  const ask = (model, parts, first, o) => new Promise((ok, no) => {
-    const acs = []; let live = 0, lead = null, over = false;
+  /* One answer from one model, taken whole: the SDK's stream reader fails on some Thai replies ("Failed to parse stream").
+     With no answer after 7 s the same question is asked once more and the first answer wins. */
+  const ask = (model, parts, first, o, ms) => new Promise((ok, no) => {
+    const acs = []; let live = 0, over = false;
     const stop = () => { over = true; clearTimeout(t1); clearTimeout(t2); o.signal?.removeEventListener("abort", quit); acs.forEach((a) => a.abort()); };
     const quit = () => { stop(); no(err("cancelled")); };
     const go = async () => {
       const ac = new AbortController(); acs.push(ac); live++;
       try {
         const gen = M.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", responseSchema: shape(first) } });
-        const r = await gen.generateContentStream(parts, { signal: ac.signal });
-        let text = "";
-        for await (const c of r.stream) { if (over) return; clearTimeout(t1); lead ||= ac; text += c.text(); if (lead === ac) o.onText?.({ text }); }
+        const text = (await gen.generateContent(parts, { signal: ac.signal })).response.text();
         let v; try { v = JSON.parse(text); } catch { throw err("invalid_json"); }
         if (!over) { stop(); ok(v); }
-      } catch (e) { live--; if (lead === ac) lead = null; if (!over && !live) { stop(); no(e); } }
+      } catch (e) { live--; if (!over && !live) { stop(); no(e); } }
     };
-    const t1 = first ? setTimeout(go, 6000) : 0, t2 = setTimeout(() => { stop(); no(err("upstream_error")); }, first ? 45000 : 15000);
+    const t1 = first ? setTimeout(go, 7000) : 0, t2 = setTimeout(() => { stop(); no(err("slow")); }, ms);
     if (o.signal?.aborted) return quit();
     o.signal?.addEventListener("abort", quit); go();
   });
@@ -114,12 +113,14 @@ async function main() {
     const parts = [{ text: prompt }, ...imgs.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } }))];
     let last;
     /* Each model has its own free quota, so the next one takes over when one is full or fails. */
-    for (const model of aiModels) {
-      try { return await ask(model, parts, first, o); } catch (e) {
+    for (const [i, model] of aiModels.flatMap((m) => first ? [m, m] : [m]).entries()) {
+      if (first && i % 2 && !(last?.again)) continue; /* a second try of the same model only helps after a garbled or failed answer */
+      try { return await ask(model, parts, first, o, first ? 22000 : 12000); } catch (e) {
         if (o.signal?.aborted || e?.code === "cancelled") throw err("cancelled");
         console.warn(model, e);
         const m = String(e?.message);
         last = e?.code === "invalid_json" ? e : err(/429|quota|RESOURCE_EXHAUSTED/i.test(m) ? "rate_limited" : /app.?check|401|403/i.test(m) ? "not_granted" : "upstream_error");
+        last.again = last.code !== "rate_limited" && e?.code !== "slow";
         if (last.code === "not_granted") break;
       }
     }
@@ -138,9 +139,15 @@ async function main() {
     for (const model of aiModels) {
       try {
         const gen = M.getGenerativeModel(ai, { model, systemInstruction: system, generationConfig: { maxOutputTokens: 2048 } });
-        const r = await gen.generateContentStream({ contents }, { signal: o.signal });
         let text = "";
-        for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.(text); }
+        try {
+          const r = await gen.generateContentStream({ contents }, { signal: o.signal });
+          r.response.catch(() => {});
+          for await (const c of r.stream) { if (o.signal?.aborted) throw err("cancelled"); text += c.text(); o.onText?.(text); }
+        } catch (e) {
+          if (!/parse/i.test(String(e?.code) + e?.message) || o.signal?.aborted) throw e;
+          text = (await gen.generateContent({ contents }, { signal: o.signal })).response.text(); o.onText?.(text);
+        }
         if (!text.trim()) throw err("upstream_error");
         return text;
       } catch (e) {
