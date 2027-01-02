@@ -21,7 +21,7 @@ button.main,label.main{background:var(--red);color:var(--onred);font-weight:600}
 </style></head><body class="locked">
 <script>/* filled by cloud.js once someone has signed in */{let ok;const p=new Promise(r=>ok=r);window.__cloud=ok;window.claude={use:n=>p.then(c=>c[n]||null)}}</script>
 <style>
-.locked>*:not(#gate):not(script):not(style){display:none!important}body:not(.locked) #gate{display:none}
+.locked>*:not(#gate):not(#upd):not(script):not(style){display:none!important}body:not(.locked) #gate{display:none}
 #gate{min-height:100vh;display:grid;grid-template-rows:1fr auto;align-items:center;padding:24px 16px}
 #gate main{width:min(440px,100%);margin:auto;background:var(--card);border-radius:24px;padding:28px 22px}
 #gate h1{font-size:34px;margin-bottom:8px}#gate p{margin:0 0 16px}#gate form{display:grid;gap:12px}#gate label{display:block;font-size:14px;color:var(--mute)}
@@ -132,7 +132,7 @@ button.main,label.main{background:var(--red);color:var(--onred);font-weight:600}
  <p class="foot">พลังงานจากนาฬิกาและจากการประเมินเป็นค่าโดยประมาณ แคลอรีจากการออกกำลังกายแสดงแยกไว้ ไม่ได้บวกเข้าเป้าหมายอาหาร เพราะเป้าหมายคิดจากระดับกิจกรรมของคุณแล้ว หยุดพักและพบแพทย์หากเจ็บหน้าอก หน้ามืด หรือหายใจไม่ทันผิดปกติ</p>
 </section>
 <dialog id="ac" aria-labelledby="acT"><div class="bar"><h2 id="acT">บัญชี</h2><button id="acX">ปิด</button></div><p id="acWho" style="overflow-wrap:anywhere"></p>
-<div style="display:grid;gap:10px"><button id="acEx">ดาวน์โหลดข้อมูลของฉัน</button><button id="acOut">ออกจากระบบ</button><button id="acDel">ลบบัญชีและข้อมูลทั้งหมด</button></div><p id="acM" role="status"></p><label class="ck" id="bkL" style="margin:6px 0 14px"><input type="checkbox" id="bkOn"><span>เก็บรูปอาหารเข้าคลังความรู้<small style="display:block;color:var(--mute);font-size:14px">ส่งรูปย่อ ชื่อเมนู และค่าที่แก้แล้วจากมื้อที่ถ่ายรูป ปิดเมื่อไร ข้อมูลที่เคยส่งจะถูกลบ</small></span></label><button id="bkA" hidden style="width:100%;margin-bottom:12px">ตรวจคลังเมนู (เจ้าของเว็บ)</button><p><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></dialog>
+<div style="display:grid;gap:10px"><button id="acEx">ดาวน์โหลดข้อมูลของฉัน</button><button id="acOut">ออกจากระบบ</button><button id="acDel">ลบบัญชีและข้อมูลทั้งหมด</button></div><p id="acM" role="status"></p><label class="ck" id="bkL" style="margin:6px 0 14px"><input type="checkbox" id="bkOn"><span>เก็บรูปอาหารเข้าคลังความรู้<small style="display:block;color:var(--mute);font-size:14px">ส่งรูปย่อ ชื่อเมนู และค่าที่แก้แล้วจากมื้อที่ถ่ายรูป ปิดเมื่อไร ข้อมูลที่เคยส่งจะถูกลบ</small></span></label><button id="bkA" hidden style="width:100%;margin-bottom:12px">ตรวจคลังเมนู (เจ้าของเว็บ)</button><p><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p><p id="acV" style="font-size:14px;color:var(--mute)"></p></dialog>
 <dialog id="bk" aria-labelledby="bkT"><div class="bar"><h2 id="bkT">ตรวจคลังเมนู</h2><button id="bkX">ปิด</button></div><p>กด "เพิ่มเข้าแอป" แล้วเมนูจะขึ้นในช่องค้นหาของทุกคน ถ้าชื่อซ้ำกับที่เคยเพิ่ม แอปจะเฉลี่ยค่าให้ รูปจะไม่แสดงต่อสาธารณะ</p><p id="bkM" role="status"></p><div id="bkG"></div><button id="bkD" style="width:100%;margin-top:14px">ดาวน์โหลดคลัง (.json)</button></dialog>
 <dialog id="shp" aria-labelledby="shT"><div class="bar"><h2 id="shT">ร้านค้าของโมจิ</h2><button id="shX">ปิด</button></div>
  <div class="shb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d9921a"/><circle cx="12" cy="12" r="9" fill="#f7c343"/><g fill="#a8660c"><ellipse cx="12" cy="14.600" rx="3.300" ry="2.700"/><ellipse cx="7.700" cy="11.200" rx="1.250" ry="1.700"/><ellipse cx="16.300" cy="11.200" rx="1.250" ry="1.700"/><ellipse cx="10.300" cy="8.500" rx="1.250" ry="1.800"/><ellipse cx="13.700" cy="8.500" rx="1.250" ry="1.800"/></g></svg><div><span>เหรียญของคุณ</span><b id="shN"></b></div></div><p id="shM" role="status"></p><h3>ฉากหลัง</h3><div id="shG"></div>
@@ -197,6 +197,7 @@ label.main{display:grid;place-items:center;min-height:52px;border-radius:12px;fo
 #xaC{position:relative;height:320px}#xaG{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}#xaG:active{cursor:grabbing}#xaG:focus-visible{outline-offset:-4px}#xaW{position:absolute;inset:0;margin:0!important;display:grid;place-items:center;color:var(--mute);pointer-events:none}#xaF{position:absolute;inset:0;margin:auto;height:200px}#xaS{position:absolute;left:12px;right:12px;bottom:10px;margin:0 auto!important;width:fit-content;max-width:calc(100% - 24px);background:#f5f5f6;color:#1a1a1c;border-radius:16px;padding:8px 14px;font-size:15px;font-weight:500;text-align:center;pointer-events:none;animation:avs .3s}.bke{border-top:1px solid var(--line);padding:14px 0}.bke>div:first-child{display:flex;gap:12px}.bke img{width:120px;height:120px;border-radius:14px;object-fit:cover;flex:none}.bke small{color:var(--mute);font-size:14px;display:block}.bki{margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.bki small{grid-column:1/-1}
 #xaM{flex-wrap:wrap;background:#1f1f21;padding-bottom:14px}
 @media(prefers-reduced-motion:reduce){#avS,#xaS,#cnP{animation:none}.avt i b{transition:none}}
+#upd{position:fixed;inset:calc(8px + env(safe-area-inset-top)) 12px auto;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:20;font-weight:600}#upd[hidden]{display:none}#upd button{background:var(--red);color:#fff;min-height:44px}
 #toast{position:fixed;inset:auto 16px 88px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:9}#toast button{background:none;text-decoration:underline}
 @media(max-width:420px){.it .l{grid-template-columns:1fr 1fr}.it .l label:first-child{grid-column:1/-1}}
 </style>
@@ -267,6 +268,7 @@ label.main{display:grid;place-items:center;min-height:52px;border-radius:12px;fo
 <dialog id="ob" aria-labelledby="obT"><form novalidate>
  <div class="bar"><button type="button" id="obBack" aria-label="ย้อนกลับ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="obP" aria-hidden="true"></div><span id="obC"></span><button type="button" id="obSkip">ข้าม</button></div>
  <div id="obB"></div><p id="obM" role="status" style="margin:0"></p><div id="obE"><button class="main" id="obN">ถัดไป</button></div></form></dialog>
+<div id="upd" role="status" hidden><span>มีเวอร์ชันใหม่ของ CalBuddy</span><button id="updB">อัปเดต</button></div>
 <div id="toast" role="status" hidden><span></span><button>เลิกทำ</button></div>
 
 <script>{
@@ -1097,4 +1099,16 @@ draw();
 })();
 }</script>
 <script>if(/Line\/|FBAN|FBAV|Instagram|TikTok|musical_ly/i.test(navigator.userAgent))document.getElementById('gApp').hidden=false</script>
+<script>
+/* The host lets browsers keep a page for 10 minutes and an open tab never refreshes by itself, so people could be on
+   different releases. Compare this page's date with the server's: renew quietly right after opening, otherwise offer a button. */
+{const $=i=>document.getElementById(i),mine=Date.parse(document.lastModified),t0=Date.now(),busy=()=>document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');let last=0;
+ const u=new URL(location.href);if(u.searchParams.has('r')){u.searchParams.delete('r');history.replaceState(null,'',u)}
+ $('acV').textContent='เวอร์ชัน '+new Date(mine).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const go=lm=>{try{sessionStorage.setItem('upd',lm)}catch{}const n=new URL(location.href);n.searchParams.set('r',lm);location.replace(n)};
+ const check=async()=>{if(Date.now()-last<6e4||document.hidden)return;last=Date.now();try{const r=await fetch(location.pathname+'?z='+Date.now(),{method:'HEAD',cache:'no-store'}),lm=Date.parse(r.headers.get('last-modified'));
+   if(!r.ok||!(lm>mine+6e4))return;/* servers differ by a few seconds */let seen;try{seen=+sessionStorage.getItem('upd')}catch{}
+   if(Date.now()-t0<8e3&&seen!==lm&&!busy())go(lm);else{$('upd').hidden=false;$('updB').onclick=()=>go(lm)}}catch{}};
+ check();setInterval(check,6e5);document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()})}
+</script>
 <script type="module" src="cloud.js?v=8"></script></body></html>
